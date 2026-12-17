@@ -1,0 +1,1976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<title>Mi Mascota Virtual</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+body{background:#F7F0F5;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:center;padding:20px;transition:background-color .25s ease}
+button,.game-option,.fish-hole,.pet-option-card,.sekai-lane{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pet-card{position:relative;overflow:hidden;background:#fff;width:100%;max-width:390px;min-height:545px;padding:18px 22px 22px;border-radius:24px;box-shadow:0 10px 25px rgba(0,0,0,.12);text-align:center;display:flex;flex-direction:column;justify-content:space-between;transition:all .25s ease}
+
+/* Carcasas Tamagotchi */
+.pet-card.tama-shell{max-width:560px;min-height:768px;padding:120px 92px 126px;border-radius:50% 50% 48% 48%/53% 53% 47% 47%;border:5px solid var(--tama-rim,rgba(255,255,255,.5));background:linear-gradient(180deg,#fff 0%,#f8fafc 100%) center/calc(100% - 164px) calc(100% - 226px) no-repeat,var(--tama-bezel) center/calc(100% - 144px) calc(100% - 206px) no-repeat,radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.58) 0%,transparent 42%),var(--tama-bg);box-shadow:0 24px 48px rgba(15,23,42,.26),inset 0 12px 22px rgba(255,255,255,.68),inset 0 -16px 28px rgba(0,0,0,.28)}
+.pet-card.tama-shell::before{content:'';position:absolute;top:18px;left:50%;transform:translateX(-50%);width:42px;height:24px;border-radius:999px;border:5px solid #e2e8f0;background:rgba(255,255,255,.28);box-shadow:0 4px 8px rgba(0,0,0,.22),inset 0 2px 4px rgba(0,0,0,.2);pointer-events:none}
+.pet-card.tama-shell::after{content:'';position:absolute;bottom:28px;left:50%;transform:translateX(-50%);width:184px;height:42px;background:radial-gradient(circle at 28px 16px,rgba(255,255,255,.78) 2.5px,var(--tama-btn) 5px,var(--tama-btn-dark) 13.5px,rgba(0,0,0,.3) 15px,transparent 17px),radial-gradient(circle at 92px 24px,rgba(255,255,255,.78) 2.5px,var(--tama-btn) 5px,var(--tama-btn-dark) 13.5px,rgba(0,0,0,.3) 15px,transparent 17px),radial-gradient(circle at 156px 16px,rgba(255,255,255,.78) 2.5px,var(--tama-btn) 5px,var(--tama-btn-dark) 13.5px,rgba(0,0,0,.3) 15px,transparent 17px);pointer-events:none}
+.pet-card.tama-shell .pet-display{min-height:138px;margin:2px 0 8px}
+.pet-card.tama-shell .stats-container{gap:11px;margin-bottom:14px}
+.pet-card.tama-shell button{padding:11px 8px;font-size:.92rem}
+.pet-card.tama-shell #game-over-overlay,.pet-card.tama-shell #evolution-overlay,.pet-card.tama-shell #egg-overlay,.pet-card.tama-shell .modal-overlay,.pet-card.tama-shell #games-overlay{inset:113px 82px;border-radius:18px}
+.pet-card.tama-rosa{--tama-rim:#fbcfe8;--tama-bg:radial-gradient(circle at 32% 24%,#f9a8d4 0%,#f472b6 45%,#db2777 88%,#9d174d 100%);--tama-bezel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 416 562'%3E%3Crect x='2' y='2' width='412' height='558' rx='26' fill='%23fef08a' stroke='%23eab308' stroke-width='4'/%3E%3Crect x='10' y='10' width='396' height='542' rx='20' fill='none' stroke='%2338bdf8' stroke-width='3' stroke-dasharray='9 6'/%3E%3C/svg%3E");--tama-btn:#fef08a;--tama-btn-dark:#eab308}
+.pet-card.tama-azul{--tama-rim:#bae6fd;--tama-bg:radial-gradient(circle at 32% 24%,#7dd3fc 0%,#0ea5e9 46%,#0369a1 88%,#1e3a8a 100%);--tama-bezel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 416 562'%3E%3Crect x='2' y='2' width='412' height='558' rx='26' fill='%23e0f2fe' stroke='%2338bdf8' stroke-width='4'/%3E%3Crect x='10' y='10' width='396' height='542' rx='20' fill='none' stroke='%23fb923c' stroke-width='3' stroke-dasharray='10 5'/%3E%3C/svg%3E");--tama-btn:#fdba74;--tama-btn-dark:#ea580c}
+.pet-card.tama-morado{--tama-rim:#e9d5ff;--tama-bg:radial-gradient(circle at 32% 24%,#d8b4fe 0%,#9333ea 46%,#6b21a8 88%,#3b0764 100%);--tama-bezel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 416 562'%3E%3Crect x='2' y='2' width='412' height='558' rx='26' fill='%23f3e8ff' stroke='%23c084fc' stroke-width='4'/%3E%3Crect x='10' y='10' width='396' height='542' rx='20' fill='none' stroke='%2334d399' stroke-width='3' stroke-dasharray='8 5'/%3E%3C/svg%3E");--tama-btn:#6ee7b7;--tama-btn-dark:#059669}
+.pet-card.tama-banana{border-radius:60% 40% 42% 58%/54% 46% 54% 46%;--tama-rim:#fef08a;--tama-bg:radial-gradient(ellipse at 50% 100%,#713f12 0%,#92400e 6%,transparent 11%),linear-gradient(96deg,rgba(161,98,7,.22) 0%,transparent 16%,transparent 84%,rgba(161,98,7,.26) 100%),radial-gradient(circle at 30% 24%,#fefce8 0%,#fef08a 34%,#facc15 68%,#eab308 92%,#ca8a04 100%);--tama-bezel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 416 562'%3E%3Crect x='2' y='2' width='412' height='558' rx='26' fill='%23fef9c3' stroke='%23a16207' stroke-width='4'/%3E%3Crect x='10' y='10' width='396' height='542' rx='20' fill='none' stroke='%2365a30d' stroke-width='3' stroke-dasharray='12 5'/%3E%3C/svg%3E");--tama-btn:#a16207;--tama-btn-dark:#451a03}
+.pet-card.tama-banana::before{top:8px;left:46.5%;width:30px;height:32px;border:none;border-radius:10px 16px 6px 6px;background:linear-gradient(160deg,#422006 0%,#713f12 55%,#a16207 100%);transform:translateX(-50%) rotate(-18deg);box-shadow:0 4px 7px rgba(0,0,0,.28)}
+
+.top-bar{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;position:relative;z-index:2}
+button{flex:1;padding:12px 8px;border:none;border-radius:12px;color:#fff;font-size:.95rem;font-weight:600;cursor:pointer;transition:transform .1s ease,opacity .2s ease}
+button:hover{opacity:.9}
+button:active{transform:scale(.95)}
+button.top-pill-btn{flex:none;display:inline-flex;align-items:center;gap:3px;color:#fff;padding:5px 9px;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap}
+#btn-elegir-mascota{background:#ec4899;box-shadow:0 2px 6px rgba(236,72,153,.25)}
+#btn-fondo{background:#8b5cf6;box-shadow:0 2px 6px rgba(139,92,246,.25)}
+#btn-tienda{background:#10b981;box-shadow:0 2px 6px rgba(16,185,129,.25)}
+.coin-badge{display:inline-flex;align-items:center;gap:4px;background:#fef3c7;border:2px solid #f59e0b;color:#92400e;padding:3px 8px;border-radius:999px;font-size:.82rem;font-weight:800;box-shadow:0 2px 6px rgba(245,158,11,.18);user-select:none;white-space:nowrap}
+.coin-icon{display:inline-flex;justify-content:center;align-items:center;width:16px;height:16px;background:radial-gradient(circle at 30% 30%,#fde047,#f59e0b);border:1.5px solid #d97706;border-radius:50%;font-size:.65rem;color:#78350f;font-weight:900}
+
+/* Overlays */
+#game-over-overlay,#evolution-overlay,#egg-overlay{position:absolute;inset:0;color:#fff;display:none;flex-direction:column;justify-content:center;align-items:center;padding:24px;animation:aparecer .3s ease}
+#game-over-overlay{background:rgba(31,41,55,.94);gap:14px;z-index:30}
+#evolution-overlay{background:radial-gradient(circle at center,#312e81 0%,#0f172a 100%);gap:14px;z-index:28}
+#egg-overlay{background:radial-gradient(circle at center,#065f46 0%,#064e3b 55%,#022c22 100%);gap:13px;z-index:29}
+.evo-stage-box{width:142px;height:142px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.25) 0%,rgba(56,189,248,.08) 70%);display:flex;justify-content:center;align-items:center}
+.evo-glow{animation:pulsoEvolucion .45s infinite alternate}
+@keyframes pulsoEvolucion{from{transform:scale(.92);filter:brightness(1.1) drop-shadow(0 0 8px #38bdf8)}to{transform:scale(1.12);filter:brightness(2.2) drop-shadow(0 0 22px #fff)}}
+.evo-burst{animation:saltoExito .5s ease}
+@keyframes saltoExito{0%{transform:scale(.5);opacity:.3}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:1}}
+.egg-wobble{font-size:4.5rem;line-height:1;display:inline-block;animation:tambalearHuevo .7s infinite ease-in-out}
+@keyframes tambalearHuevo{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.06)}75%{transform:rotate(12deg) scale(1.06)}}
+#evolution-title,#egg-title{font-size:1.32rem;font-weight:800;color:#fde047}
+#evolution-desc,#egg-desc{font-size:.9rem;color:#e2e8f0;line-height:1.4;max-width:290px}
+button#btn-cerrar-evolucion{flex:none;padding:11px 24px;background:#38bdf8;color:#0f172a;font-size:.95rem;font-weight:800;display:none}
+button#btn-eclosionar-huevo{flex:none;padding:12px 24px;background:#facc15;color:#422006;font-size:.96rem;font-weight:800;box-shadow:0 4px 12px rgba(250,204,21,.35)}
+@keyframes aparecer{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.game-over-emoji{line-height:1;display:flex;justify-content:center;align-items:center}
+#game-over-overlay h2{font-size:2rem;font-weight:800;letter-spacing:2px;color:#f87171}
+#game-over-overlay p{font-size:.95rem;color:#e5e7eb;margin-bottom:6px}
+button#btn-reiniciar{flex:none;padding:12px 24px;background:#ec4899;font-size:1rem;font-weight:700}
+
+/* Modales */
+.modal-overlay,#games-overlay{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;padding:18px 18px 20px;z-index:18;animation:aparecer .25s ease}
+#games-overlay{z-index:15}
+.modal-header,.games-header{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-shrink:0}
+.modal-header h2{font-size:1.08rem;color:#1f2937}
+.games-header h2{font-size:1.18rem;color:#1f2937}
+.modal-header-actions{display:flex;align-items:center;gap:6px}
+button.btn-close-modal,button#btn-cerrar-juegos{flex:none;background:#e5e7eb;color:#374151;padding:6px 12px;border-radius:10px;font-size:.82rem;font-weight:700}
+button.btn-wipe-save{flex:none;background:#fee2e2;color:#b91c1c;padding:6px 9px;border-radius:10px;font-size:.74rem;font-weight:700}
+button.btn-wipe-save.confirming{background:#dc2626;color:#fff}
+.pet-filter-bar,.shop-tabs-bar{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;flex-shrink:0}
+button.pet-filter-btn,button.shop-tab-btn{flex:1;padding:6px 4px;border-radius:999px;background:#f3f4f6;color:#4b5563;font-size:.71rem;font-weight:700;white-space:nowrap}
+button.pet-filter-btn.active{background:#ec4899;color:#fff}
+button.shop-tab-btn.active{background:#10b981;color:#fff}
+.pet-select-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;overflow-y:auto;padding:2px 4px 6px 0;flex:1;min-height:0;align-content:start;-webkit-overflow-scrolling:touch}
+.pet-select-grid.empty-mode{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.pet-option-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px;border-radius:14px;border:2px solid #f3f4f6;background:#f9fafb;color:#1f2937;cursor:pointer;user-select:none;transition:transform .12s ease,border-color .2s ease,background-color .2s ease}
+.pet-option-card:hover{border-color:#f472b6;background:#fdf2f8}
+.pet-option-card:active{transform:scale(.95)}
+.pet-option-card.selected{border-color:#ec4899;background:#fce7f3;box-shadow:0 2px 8px rgba(236,72,153,.2)}
+.pet-option-card.unique-trophy{border-color:#fde68a;background:#fffbeb}
+.pet-option-avatar{width:46px;height:46px;display:flex;justify-content:center;align-items:center;pointer-events:none}
+.pet-option-name{font-size:.75rem;font-weight:800;color:#1f2937;line-height:1.1;pointer-events:none}
+.pet-option-tag{font-size:.61rem;font-weight:700;padding:2px 6px;border-radius:999px;background:#e5e7eb;color:#4b5563;pointer-events:none}
+.tag-pokemon{background:#dbeafe;color:#1d4ed8}
+.tag-raro{background:#f3e8ff;color:#7e22ce}
+.tag-obtenido{background:#fef3c7;color:#b45309}
+.tag-activa{background:#ec4899;color:#fff}
+.shop-balance-bar{display:flex;justify-content:space-between;align-items:center;background:#fef3c7;border:1.5px solid #fcd34d;color:#92400e;padding:6px 12px;border-radius:12px;font-size:.83rem;font-weight:700;margin-bottom:6px;flex-shrink:0}
+#shop-feedback{min-height:18px;font-size:.77rem;font-weight:700;margin-bottom:6px;flex-shrink:0}
+.shop-list,.pantry-list,.bg-custom-scroll,.game-list{display:flex;flex-direction:column;gap:9px;overflow-y:auto;padding-right:4px;flex:1;min-height:0;text-align:left;-webkit-overflow-scrolling:touch}
+.pet-select-grid::-webkit-scrollbar,.shop-list::-webkit-scrollbar,.pantry-list::-webkit-scrollbar,.bg-custom-scroll::-webkit-scrollbar,.game-list::-webkit-scrollbar{width:5px}
+.pet-select-grid::-webkit-scrollbar-thumb,.shop-list::-webkit-scrollbar-thumb,.pantry-list::-webkit-scrollbar-thumb,.bg-custom-scroll::-webkit-scrollbar-thumb,.game-list::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:999px}
+
+/* Personalización */
+.bg-section{background:#f9fafb;border:1.5px solid #f3f4f6;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.bg-section-title{font-size:.82rem;font-weight:800;color:#374151;display:flex;justify-content:space-between;align-items:center}
+.color-controls-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#bg-color-picker{width:36px;height:32px;border:2px solid #d1d5db;border-radius:8px;padding:0;background:none;cursor:pointer}
+button.color-swatch{width:26px;height:26px;border-radius:50%;border:2px solid #d1d5db;padding:0;flex:none}
+button.color-swatch.active{border-color:#8b5cf6;transform:scale(1.12);box-shadow:0 0 0 2px rgba(139,92,246,.3)}
+.patterns-grid,.room-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+button.pattern-btn,button.room-btn{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px;border-radius:10px;border:2px solid #e5e7eb;background:#fff;color:#374151;font-size:.72rem;font-weight:700}
+button.pattern-btn.active,button.room-btn.active{border-color:#8b5cf6;background:#f5f3ff;color:#6d28d9}
+.pattern-preview,.room-preview{width:100%;height:28px;border-radius:6px;border:1px solid #d1d5db;background-size:cover;background-position:center}
+.shell-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.sound-grid,.music-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+button.shell-btn,button.sound-btn,button.music-btn{flex:none;padding:7px 2px;border-radius:10px;border:2px solid #e5e7eb;background:#fff;color:#374151;font-size:.7rem;font-weight:700}
+button.shell-btn.active,button.sound-btn.active,button.music-btn.active{border-color:#8b5cf6;background:#f5f3ff;color:#6d28d9}
+.upload-row{display:flex;gap:8px;align-items:center}
+button#btn-subir-imagen{flex:1;background:#8b5cf6;padding:9px 10px;border-radius:10px;font-size:.82rem;font-weight:700}
+button#btn-quitar-imagen{flex:none;background:#fee2e2;color:#b91c1c;padding:9px 10px;border-radius:10px;font-size:.8rem;font-weight:700;display:none}
+.fit-options-row{display:none;gap:6px;align-items:center;font-size:.75rem;color:#4b5563;font-weight:600}
+button.fit-chip{flex:1;padding:5px 8px;border-radius:8px;background:#e5e7eb;color:#374151;font-size:.74rem;font-weight:700}
+button.fit-chip.active{background:#8b5cf6;color:#fff}
+#bg-file-status{font-size:.74rem;color:#6b7280;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button#btn-reset-fondo{flex:none;width:100%;background:#f3f4f6;color:#374151;padding:9px;font-size:.82rem;font-weight:700}
+
+/* Tienda y Despensa */
+.food-card{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;border-radius:14px;border:2px solid #f3f4f6;background:#f9fafb;flex-shrink:0;gap:8px}
+.food-card-left{display:flex;align-items:center;gap:9px;min-width:0}
+.food-emoji{font-size:1.75rem;line-height:1;flex-shrink:0}
+.food-details h3{font-size:.88rem;color:#1f2937;margin-bottom:2px}
+.food-details p{font-size:.72rem;color:#6b7280;font-weight:600;line-height:1.25}
+.food-details .owned-tag{color:#059669;font-weight:700}
+.shop-card-actions{display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+button.btn-buy-food{flex:none;background:#f59e0b;padding:7px 10px;border-radius:10px;font-size:.8rem;font-weight:800;min-width:72px}
+button.btn-use-stone{flex:none;background:#6366f1;padding:5px 10px;border-radius:9px;font-size:.74rem;font-weight:800}
+button.btn-buy-food:disabled,button.btn-use-stone:disabled{background:#d1d5db;color:#6b7280;cursor:not-allowed;transform:none}
+button.pantry-item-btn{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border-radius:14px;border:2px solid #fde68a;background:#fffbeb;color:#1f2937;text-align:left;flex-shrink:0}
+button.pantry-item-btn:hover{background:#fef3c7;border-color:#f59e0b}
+.pantry-qty-badge{background:#f59e0b;padding:4px 10px;border-radius:999px;font-size:.84rem;font-weight:800}
+.empty-pantry-box{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:16px}
+.empty-pantry-box p{font-size:.95rem;color:#4b5563;line-height:1.4}
+button#btn-ir-tienda-desde-aviso{flex:none;background:#10b981;padding:11px 20px;font-size:.95rem;font-weight:700}
+
+/* Minijuegos */
+.game-option{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-radius:14px;border:2px solid #f3f4f6;background:#f9fafb;cursor:pointer;gap:8px;transition:transform .15s ease,border-color .2s ease,background-color .2s ease}
+.game-option:hover{transform:translateY(-1px);border-color:#ec4899;background:#fdf2f8}
+.game-info h3{font-size:.94rem;color:#1f2937;margin-bottom:2px}
+.game-info p{font-size:.76rem;color:#6b7280;line-height:1.25}
+.game-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.diff-badge{font-size:.68rem;font-weight:800;padding:2px 7px;border-radius:999px;text-transform:uppercase}
+.diff-facil{background:#dcfce7;color:#15803d}
+.diff-medio{background:#dbeafe;color:#1d4ed8}
+.diff-dificil{background:#fee2e2;color:#b91c1c}
+.diff-reto{background:#f3e8ff;color:#7e22ce}
+.reward-tag{font-size:.78rem;font-weight:800;color:#b45309}
+#active-game-area{display:none;flex-direction:column;justify-content:space-between;flex:1;min-height:0}
+.minigame-hud{display:flex;justify-content:space-between;align-items:center;background:#f3f4f6;padding:7px 11px;border-radius:12px;font-size:.84rem;font-weight:700;color:#1f2937;margin-bottom:8px}
+.fish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:auto 0}
+.fish-hole{height:76px;background:#e0f2fe;border:2px solid #bae6fd;border-radius:16px;font-size:2.3rem;display:flex;justify-content:center;align-items:center;cursor:pointer;user-select:none;transition:transform .1s ease}
+.fish-hole:active{transform:scale(.92)}
+.memory-status{font-size:.95rem;font-weight:700;color:#4b5563;margin:6px 0}
+.memory-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:auto 0}
+button.mem-pad{height:92px;border-radius:18px;font-size:2rem;opacity:.72;transition:opacity .15s ease,transform .12s ease}
+button.mem-pad.lit{opacity:1;transform:scale(1.04);box-shadow:0 0 18px rgba(0,0,0,.25)}
+.catch-arena{position:relative;width:100%;height:215px;background:linear-gradient(180deg,#1e1b4b 0%,#312e81 100%);border-radius:16px;overflow:hidden;touch-action:none;user-select:none}
+#catch-player{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;justify-content:center;align-items:center;line-height:1;pointer-events:none}
+.falling-item{position:absolute;font-size:1.65rem;line-height:1;transform:translateX(-50%);pointer-events:none}
+.catch-controls{display:flex;gap:12px;margin-top:10px}
+.catch-controls button{background:#ec4899;padding:10px;font-size:1.1rem}
+.pacman-board{display:grid;grid-template-columns:repeat(9,1fr);width:min(243px,100%);aspect-ratio:1/1;margin:0 auto;background:#0f172a;border:3px solid #1d4ed8;border-radius:12px;overflow:hidden;touch-action:none;user-select:none}
+.pac-cell{width:100%;height:100%;display:flex;justify-content:center;align-items:center;font-size:.95rem;line-height:1}
+.pac-wall{background:#1e3a8a;box-shadow:inset 0 0 0 1px #2563eb}
+.pac-dot{width:5px;height:5px;background:#fde047;border-radius:50%}
+.pac-shielded{background:rgba(56,189,248,.35);box-shadow:inset 0 0 0 2px #38bdf8,0 0 8px #38bdf8;border-radius:50%}
+.pac-shield-blink{animation:parpadeoEscudo .25s infinite alternate}
+@keyframes parpadeoEscudo{from{opacity:1}to{opacity:.4}}
+.dpad-container{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,40px);gap:6px;justify-content:center;margin-top:8px}
+button.dpad-btn{padding:0;background:#0C72CF;border-radius:10px;font-size:1.05rem;display:flex;justify-content:center;align-items:center}
+.sekai-stage{position:relative;width:100%;height:235px;background:linear-gradient(180deg,#090d16 0%,#171c2e 100%);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(4,1fr);border:2px solid #334155;touch-action:none;user-select:none}
+.sekai-lane{position:relative;border-right:1px solid rgba(255,255,255,.1);cursor:pointer}
+.sekai-lane:last-child{border-right:none}
+.sekai-hit-line{position:absolute;left:0;right:0;bottom:42px;height:4px;background:linear-gradient(90deg,#38bdf8,#f472b6,#facc15);box-shadow:0 0 10px #38bdf8;pointer-events:none;z-index:3}
+.sekai-note{position:absolute;left:10%;width:80%;height:15px;border-radius:6px;box-shadow:0 0 8px rgba(255,255,255,.65);z-index:2;pointer-events:none}
+.sekai-note.gold{background:linear-gradient(90deg,#fde047,#f59e0b)!important;border:1.5px solid #fff}
+.sekai-judge{position:absolute;top:42%;left:50%;transform:translate(-50%,-50%);font-size:1.15rem;font-weight:900;letter-spacing:1px;pointer-events:none;z-index:5;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.sekai-keys{position:absolute;left:0;right:0;bottom:0;height:42px;display:grid;grid-template-columns:repeat(4,1fr);z-index:4}
+button.sekai-key-btn{border-radius:0;padding:0;font-size:.85rem;font-weight:800;opacity:.88;border-right:1px solid rgba(255,255,255,.25)}
+button.sekai-key-btn:active,button.sekai-key-btn.pressed{opacity:1;filter:brightness(1.25);transform:scale(.96)}
+.flow-wrapper{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:8px;min-height:0}
+.flow-board{display:grid;width:min(248px,100%);aspect-ratio:1/1;background:#1f2937;border:3px solid #374151;border-radius:14px;overflow:hidden;touch-action:none;user-select:none}
+.flow-cell{position:relative;border:1px solid rgba(255,255,255,.08);display:flex;justify-content:center;align-items:center;cursor:pointer}
+.flow-dot{width:64%;height:64%;border-radius:50%;z-index:3;box-shadow:0 2px 5px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.85);pointer-events:none}
+.flow-pipe{position:absolute;z-index:2;pointer-events:none}
+.flow-pipe-center{width:34%;height:34%;border-radius:50%}
+.flow-pipe-up{top:0;width:34%;height:52%}
+.flow-pipe-down{bottom:0;width:34%;height:52%}
+.flow-pipe-left{left:0;height:34%;width:52%}
+.flow-pipe-right{right:0;height:34%;width:52%}
+.flow-hint{font-size:.76rem;color:#6b7280;font-weight:600}
+#minigame-result{display:none;flex-direction:column;justify-content:center;align-items:center;gap:12px;flex:1}
+#minigame-result h3{font-size:1.4rem;color:#1f2937}
+#minigame-result p{font-size:.92rem;color:#4b5563}
+.earned-coins-box{background:#fef3c7;border:2px solid #f59e0b;color:#92400e;padding:10px 20px;border-radius:14px;font-size:1.2rem;font-weight:800}
+
+/* Vista Principal de Mascota */
+h1{font-size:1.48rem;color:#1f2937;margin-bottom:2px}
+.poke-evo-panel{display:none;flex-direction:column;gap:4px;background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:6px 10px;margin:4px 0 2px}
+.poke-evo-header{display:flex;justify-content:space-between;align-items:center;font-size:.73rem;font-weight:800;color:#1e40af}
+.poke-type-pill{padding:1px 7px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:.68rem}
+.evo-bar-bg{width:100%;height:8px;background:#dbeafe;border-radius:999px;overflow:hidden}
+.evo-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#3b82f6,#06b6d4);border-radius:999px;transition:width .35s ease}
+.evo-bar-fill.final-stage{background:linear-gradient(90deg,#f59e0b,#10b981)}
+.pet-display{min-height:146px;margin:2px 0 10px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;border-radius:18px;transition:background .25s ease,padding .2s ease}
+.pet-display.has-scene{padding:10px 8px 8px;border:2px solid rgba(15,23,42,.1);background-size:100% 100%;background-repeat:no-repeat;box-shadow:inset 0 -10px 18px rgba(0,0,0,.08)}
+.pet-display.has-scene .status-msg{background:rgba(255,255,255,.9);padding:1px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.xp-toast{position:absolute;top:6px;right:10px;background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:2}
+.xp-toast.show{opacity:1;transform:translateY(-4px)}
+.status-messages{display:flex;flex-direction:column;align-items:center;gap:2px;margin-bottom:4px;z-index:1}
+.status-msg{font-size:.9rem;font-weight:800;letter-spacing:.4px;display:none;user-select:none;animation:flotar 1.5s infinite ease-in-out}
+#status-comida{color:#f59e0b}
+#status-energia{color:#0C72CF}
+#status-alegria{color:#ec4899}
+@keyframes flotar{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#pet-visual{min-height:104px;font-size:96px;line-height:1;display:flex;justify-content:center;align-items:center;user-select:none;cursor:pointer;transition:transform .2s ease;filter:drop-shadow(0 4px 6px rgba(0,0,0,.16))}
+#pet-visual:hover{transform:scale(1.05)}
+.stats-container{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;text-align:left}
+.stat-group{display:flex;flex-direction:column;gap:5px}
+.stat-header{display:flex;justify-content:space-between;font-size:.88rem;font-weight:600;color:#374151}
+.bar-bg{width:100%;height:13px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;width:100%;border-radius:999px;transition:width .3s ease}
+#bar-comida{background:#f59e0b}
+#bar-energia{background:#0C72CF}
+#bar-alegria{background:#ec4899}
+.buttons-container{display:flex;justify-content:space-between;gap:10px;position:relative;z-index:2}
+#btn-alimentar{background:#f59e0b}
+#btn-jugar{background:#ec4899}
+#btn-dormir{background:#0C72CF}
+
+/* Celular */
+@media (max-width:600px){
+  body{padding:8px}
+  .pet-card{max-width:100%;min-height:min(560px,calc(100dvh - 16px));padding:14px 14px 16px;border-radius:22px}
+  .pet-card.tama-shell{max-width:100%;min-height:min(640px,calc(100dvh - 16px));padding:74px 28px 80px;border-width:4px;border-radius:42% 42% 40% 40%/26% 26% 24% 24%;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%) center/calc(100% - 46px) calc(100% - 142px) no-repeat,var(--tama-bezel) center/calc(100% - 34px) calc(100% - 130px) no-repeat,radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.58) 0%,transparent 42%),var(--tama-bg);box-shadow:0 14px 30px rgba(15,23,42,.24),inset 0 8px 16px rgba(255,255,255,.65),inset 0 -12px 20px rgba(0,0,0,.24)}
+  .pet-card.tama-banana{border-radius:48% 36% 38% 46%/28% 24% 28% 24%}
+  .pet-card.tama-shell::before{top:12px;width:32px;height:18px;border-width:4px}
+  .pet-card.tama-banana::before{top:6px;left:46%;width:24px;height:24px}
+  .pet-card.tama-shell::after{bottom:16px;transform:translateX(-50%) scale(.82)}
+  .pet-card.tama-shell #game-over-overlay,.pet-card.tama-shell #evolution-overlay,.pet-card.tama-shell #egg-overlay,.pet-card.tama-shell .modal-overlay,.pet-card.tama-shell #games-overlay{inset:71px 23px;border-radius:16px;padding:12px 12px 14px}
+  .top-bar{gap:3px;margin-bottom:4px}
+  button.top-pill-btn{padding:5px 7px;font-size:.69rem;gap:2px}
+  .coin-badge{padding:3px 7px;font-size:.76rem}
+  h1{font-size:1.3rem}
+  .pet-display,.pet-card.tama-shell .pet-display{min-height:118px;margin:2px 0 6px}
+  #pet-visual{min-height:88px;font-size:82px}
+  #pet-visual svg{width:86px;height:86px}
+  .stats-container,.pet-card.tama-shell .stats-container{gap:9px;margin-bottom:12px}
+  .stat-header{font-size:.82rem}
+  .bar-bg{height:11px}
+  .buttons-container{gap:7px}
+  button,.pet-card.tama-shell button{padding:11px 6px;font-size:.86rem}
+  .modal-header h2{font-size:.98rem}
+  .games-header h2{font-size:1.05rem}
+  .shell-grid{grid-template-columns:repeat(3,1fr)}
+  .sound-grid,.music-grid{grid-template-columns:repeat(2,1fr)}
+  .fish-hole{height:66px;font-size:2rem}
+  button.mem-pad{height:78px;font-size:1.75rem}
+  .catch-arena{height:190px}
+  .sekai-stage{height:205px}
+  .pacman-board{width:min(210px,100%)}
+  .flow-board{width:min(215px,100%)}
+  .dpad-container{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,36px);gap:5px;margin-top:6px}
+}
+@media (max-width:360px){
+  body{padding:4px}
+  .pet-card.tama-shell{padding:70px 22px 76px;background:linear-gradient(180deg,#fff 0%,#f8fafc 100%) center/calc(100% - 36px) calc(100% - 134px) no-repeat,var(--tama-bezel) center/calc(100% - 26px) calc(100% - 124px) no-repeat,radial-gradient(ellipse at 28% 12%,rgba(255,255,255,.58) 0%,transparent 42%),var(--tama-bg)}
+  .pet-card.tama-shell #game-over-overlay,.pet-card.tama-shell #evolution-overlay,.pet-card.tama-shell #egg-overlay,.pet-card.tama-shell .modal-overlay,.pet-card.tama-shell #games-overlay{inset:67px 18px}
+  button.top-pill-btn{padding:4px 6px;font-size:.64rem}
+  .coin-badge{padding:2px 6px;font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<main class="pet-card" id="pet-card">
+  <header class="top-bar">
+    <button type="button" id="btn-elegir-mascota" class="top-pill-btn">🐾 Mascota</button>
+    <button type="button" id="btn-fondo" class="top-pill-btn">🎨 Fondo</button>
+    <button type="button" id="btn-tienda" class="top-pill-btn">🛒 Tienda</button>
+    <div class="coin-badge"><span class="coin-icon">$</span><span id="coin-count">0</span></div>
+  </header>
+
+  <div id="game-over-overlay">
+    <div id="game-over-pet-visual" class="game-over-emoji">😿</div>
+    <h2>GAME OVER</h2>
+    <p>Tu mascota se quedó sin comida ni energía.</p>
+    <button type="button" id="btn-reiniciar">Volver a jugar</button>
+  </div>
+
+  <div id="evolution-overlay">
+    <div class="evo-stage-box"><div id="evo-visual"></div></div>
+    <h2 id="evolution-title">✨ ¡Está evolucionando!</h2>
+    <p id="evolution-desc">¡Gracias a tus cuidados, tu Pokémon está cambiando de forma!</p>
+    <button type="button" id="btn-cerrar-evolucion">¡Genial!</button>
+  </div>
+
+  <div id="egg-overlay">
+    <div style="display:flex;align-items:center;gap:12px"><div id="egg-parent-visual"></div><span class="egg-wobble">🥚</span></div>
+    <h2 id="egg-title">🥚 ¡Dejó un Huevo Pokémon!</h2>
+    <p id="egg-desc">Tu Pokémon alcanzó su máximo poder, quedó guardado en tu colección única y dejó un huevo.</p>
+    <button type="button" id="btn-eclosionar-huevo">🐣 ¡Eclosionar Huevo!</button>
+  </div>
+
+  <div id="pet-select-overlay" class="modal-overlay">
+    <div class="modal-header">
+      <h2>🐾 Elige tu Mascota</h2>
+      <div class="modal-header-actions">
+        <button type="button" id="btn-borrar-guardado" class="btn-wipe-save">🗑️ Reiniciar</button>
+        <button type="button" id="btn-cerrar-mascota" class="btn-close-modal">Listo</button>
+      </div>
+    </div>
+    <div class="pet-filter-bar">
+      <button type="button" class="pet-filter-btn active" data-cat="todos">Todos</button>
+      <button type="button" class="pet-filter-btn" data-cat="animales">Animales</button>
+      <button type="button" class="pet-filter-btn" data-cat="raros">Raros</button>
+      <button type="button" class="pet-filter-btn" data-cat="pokemon">Pokémon</button>
+      <button type="button" class="pet-filter-btn" data-cat="obtenidos">🏆 Únicas</button>
+    </div>
+    <div class="pet-select-grid" id="pet-select-grid"></div>
+  </div>
+
+  <div id="bg-overlay" class="modal-overlay">
+    <div class="modal-header">
+      <h2>🎨 Personalizar</h2>
+      <button type="button" id="btn-cerrar-fondo" class="btn-close-modal">Listo</button>
+    </div>
+    <div class="bg-custom-scroll">
+      <div class="bg-section">
+        <div class="bg-section-title"><span>1. Color base</span><span id="bg-hex-label" style="font-family:monospace;color:#6b7280">#F7F0F5</span></div>
+        <div class="color-controls-row" id="swatch-row"><input type="color" id="bg-color-picker" value="#F7F0F5"></div>
+      </div>
+      <div class="bg-section">
+        <div class="bg-section-title"><span>2. Patrones y diseños</span></div>
+        <div class="patterns-grid" id="patterns-grid"></div>
+      </div>
+      <div class="bg-section">
+        <div class="bg-section-title"><span>3. Imagen desde dispositivo</span></div>
+        <input type="file" id="bg-file-input" accept="image/*" hidden>
+        <div class="upload-row">
+          <button type="button" id="btn-subir-imagen">📁 Importar imagen</button>
+          <button type="button" id="btn-quitar-imagen">🗑️ Quitar</button>
+        </div>
+        <div class="fit-options-row" id="fit-options-row">
+          <span>Ajuste:</span>
+          <button type="button" class="fit-chip active" data-fit="cover">Pantalla completa</button>
+          <button type="button" class="fit-chip" data-fit="repeat">Mosaico</button>
+        </div>
+        <span id="bg-file-status">Ninguna imagen importada</span>
+      </div>
+      <div class="bg-section">
+        <div class="bg-section-title"><span>4. Fondo de ficha (Habitaciones / Patios)</span></div>
+        <div class="room-grid" id="room-grid"></div>
+      </div>
+      <div class="bg-section">
+        <div class="bg-section-title"><span>5. Carcasa Tamagotchi</span></div>
+        <div class="shell-grid" id="shell-grid"></div>
+      </div>
+      <div class="bg-section">
+        <div class="bg-section-title"><span>6. Sonido de botones</span></div>
+        <div class="sound-grid" id="sound-grid"></div>
+      </div>
+      <div class="bg-section">
+        <div class="bg-section-title"><span>7. Música de fondo</span></div>
+        <div class="music-grid" id="music-grid"></div>
+      </div>
+      <button type="button" id="btn-reset-fondo">↺ Restaurar personalización original</button>
+    </div>
+  </div>
+
+  <div id="shop-overlay" class="modal-overlay">
+    <div class="modal-header">
+      <h2>🛒 Tienda Pokémon & Comida</h2>
+      <button type="button" id="btn-cerrar-tienda" class="btn-close-modal">Salir</button>
+    </div>
+    <div class="shop-balance-bar"><span>Tus monedas disponibles:</span><span id="shop-coin-count">0 🪙</span></div>
+    <div class="shop-tabs-bar">
+      <button type="button" class="shop-tab-btn active" data-tab="comida">🍎 Comida</button>
+      <button type="button" class="shop-tab-btn" data-tab="piedras">💎 Piedras Evolutivas</button>
+    </div>
+    <div id="shop-feedback"></div>
+    <div id="shop-list" class="shop-list"></div>
+  </div>
+
+  <div id="pantry-overlay" class="modal-overlay">
+    <div class="modal-header">
+      <h2>🍽️ Comida Comprada</h2>
+      <button type="button" id="btn-cerrar-despensa" class="btn-close-modal">Cerrar</button>
+    </div>
+    <div id="pantry-content" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+  </div>
+
+  <div id="games-overlay">
+    <div class="games-header">
+      <h2 id="games-title">🎮 Elige un juego</h2>
+      <button type="button" id="btn-cerrar-juegos">Salir</button>
+    </div>
+    <div id="game-menu" class="game-list">
+      <div class="game-option" data-game="fish"><div class="game-info"><h3>🐟 Atrapa el Pez</h3><p>Toca 8 peces antes que acabe el tiempo.</p></div><div class="game-meta"><span class="diff-badge diff-facil">Fácil</span><span class="reward-tag">5 - 15 🪙</span></div></div>
+      <div class="game-option" data-game="memory"><div class="game-info"><h3>🐾 Memoria Felina</h3><p>Repite 3 secuencias de colores.</p></div><div class="game-meta"><span class="diff-badge diff-medio">Medio</span><span class="reward-tag">20 - 30 🪙</span></div></div>
+      <div class="game-option" data-game="pacman"><div class="game-info"><h3>👻 Laberinto</h3><p>Come los puntos. Los peces dan escudo temporal.</p></div><div class="game-meta"><span class="diff-badge diff-medio">Medio</span><span class="reward-tag">25 - 35 🪙</span></div></div>
+      <div class="game-option" data-game="sekai"><div class="game-info"><h3>🎵 Ritmo Sekai</h3><p>Toca las notas musicales al llegar a la línea.</p></div><div class="game-meta"><span class="diff-badge diff-dificil">Difícil</span><span class="reward-tag">30 - 45 🪙</span></div></div>
+      <div class="game-option" data-game="stars"><div class="game-info"><h3>⭐ Lluvia de Estrellas</h3><p>Atrapa 10 estrellas y esquiva bombas.</p></div><div class="game-meta"><span class="diff-badge diff-dificil">Difícil</span><span class="reward-tag">40 - 50 🪙</span></div></div>
+      <div class="game-option" data-game="flow"><div class="game-info"><h3>🎨 Unir Colores (30s)</h3><p>Llena todo el tablero. Hasta 10 niveles (5 🪙 c/u).</p></div><div class="game-meta"><span class="diff-badge diff-reto">10 Niveles</span><span class="reward-tag">5 - 50 🪙</span></div></div>
+    </div>
+    <div id="active-game-area"></div>
+    <div id="minigame-result">
+      <span id="result-emoji" style="font-size:3.5rem">🎉</span>
+      <h3 id="result-title">¡Juego completado!</h3>
+      <p id="result-desc">Tu mascota se divirtió muchísimo (+20 Alegría).</p>
+      <div id="result-coins" class="earned-coins-box">+15 Monedas doradas</div>
+      <button type="button" id="btn-volver-mascota" style="flex:none;padding:12px 24px;background:#ec4899">Continuar</button>
+    </div>
+  </div>
+
+  <h1 id="pet-title">Mi Gato</h1>
+
+  <div class="poke-evo-panel" id="poke-evo-panel">
+    <div class="poke-evo-header"><span id="poke-stage-label">Etapa 1/3 • Cuidado Evolutivo</span><span class="poke-type-pill" id="poke-type-pill">🍃 Planta</span></div>
+    <div class="evo-bar-bg"><div class="evo-bar-fill" id="evo-bar-fill"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:.68rem;color:#3b82f6;font-weight:700"><span id="poke-next-hint">Próxima evolución: Ivysaur</span><span id="poke-xp-text">0 / 120 XP</span></div>
+  </div>
+
+  <div class="pet-display" id="pet-display">
+    <span class="xp-toast" id="xp-toast">+4 XP ✨</span>
+    <div class="status-messages">
+      <span id="status-comida" class="status-msg">Tengo hambre...</span>
+      <span id="status-energia" class="status-msg">ZZZ...</span>
+      <span id="status-alegria" class="status-msg">Estoy aburrido...</span>
+    </div>
+    <div id="pet-visual" title="Toca para cambiar de mascota">🐱</div>
+  </div>
+
+  <section class="stats-container">
+    <div class="stat-group"><div class="stat-header"><span>Comida</span><span id="text-comida">100%</span></div><div class="bar-bg"><div id="bar-comida" class="bar-fill" style="width:100%"></div></div></div>
+    <div class="stat-group"><div class="stat-header"><span>Energía</span><span id="text-energia">100%</span></div><div class="bar-bg"><div id="bar-energia" class="bar-fill" style="width:100%"></div></div></div>
+    <div class="stat-group"><div class="stat-header"><span>Alegría</span><span id="text-alegria">100%</span></div><div class="bar-bg"><div id="bar-alegria" class="bar-fill" style="width:100%"></div></div></div>
+  </section>
+
+  <section class="buttons-container">
+    <button type="button" id="btn-alimentar">Alimentar</button>
+    <button type="button" id="btn-jugar">Jugar</button>
+    <button type="button" id="btn-dormir">Dormir</button>
+  </section>
+</main>
+
+<script>
+(function iniciarApp() {
+  const STORAGE_KEY = 'mi_mascota_virtual_v2';
+  const $ = id => document.getElementById(id);
+  const $$ = s => document.querySelectorAll(s);
+
+  const mkPoke = (id, nombre, etiqueta, tipoElem, tipoTexto, maxXp, evos, esEevee) => ({
+    id, nombre, categoria: 'pokemon', etiqueta, tipoElem, tipoTexto,
+    tipo: 'svg', maxXp, esEevee: !!esEevee,
+    evoluciones: evos.map(([eid, enom, reqXp]) => ({ id: eid, nombre: enom, reqXp }))
+  });
+
+  const CATALOGO_MASCOTAS = [
+    ...[
+      ['gato','Gato','🐱','😿'],['perro','Perro','🐶','🥺'],
+      ['conejo','Conejo','🐰','😢'],['zorro','Zorro','🦊','😿'],
+      ['panda','Panda','🐼','😭'],['pinguino','Pingüino','🐧','🥶'],
+      ['rana','Rana','🐸','😵'],['hamster','Hámster','🐹','😥']
+    ].map(([id, nombre, emoji, emojiTriste]) => ({
+      id, nombre, categoria: 'animales', etiqueta: 'Animal',
+      tipo: 'emoji', emoji, emojiTriste
+    })),
+    ...[
+      ['tardigrado','Tardígrado','Oso de agua'],
+      ['ajolote','Ajolote','Anfibio']
+    ].map(([id, nombre, etiqueta]) => ({
+      id, nombre, categoria: 'raros', etiqueta, tipo: 'svg'
+    })),
+    mkPoke('bulbasaur','Bulbasaur','Kanto','planta','🍃 Planta',450,[['bulbasaur','Bulbasaur',0],['ivysaur','Ivysaur',120],['venusaur','Venusaur',300]]),
+    mkPoke('charmander','Charmander','Kanto','fuego','🔥 Fuego',450,[['charmander','Charmander',0],['charmeleon','Charmeleon',120],['charizard','Charizard',300]]),
+    mkPoke('squirtle','Squirtle','Kanto','agua','💧 Agua',450,[['squirtle','Squirtle',0],['wartortle','Wartortle',120],['blastoise','Blastoise',300]]),
+    mkPoke('pikachu','Pikachu','Kanto','electrico','⚡ Eléctrico',280,[['pikachu','Pikachu',0],['raichu','Raichu',160]]),
+    mkPoke('eevee','Eevee','Kanto','normal','⭐ Normal',280,[['eevee','Eevee',0],['espeon','Espeon',160]],1),
+    mkPoke('chikorita','Chikorita','Johto','planta','🍃 Planta',450,[['chikorita','Chikorita',0],['bayleef','Bayleef',120],['meganium','Meganium',300]]),
+    mkPoke('cyndaquil','Cyndaquil','Johto','fuego','🔥 Fuego',450,[['cyndaquil','Cyndaquil',0],['quilava','Quilava',120],['typhlosion','Typhlosion',300]]),
+    mkPoke('totodile','Totodile','Johto','agua','💧 Agua',450,[['totodile','Totodile',0],['croconaw','Croconaw',120],['feraligatr','Feraligatr',300]]),
+    mkPoke('treecko','Treecko','Hoenn','planta','🍃 Planta',450,[['treecko','Treecko',0],['grovyle','Grovyle',120],['sceptile','Sceptile',300]]),
+    mkPoke('torchic','Torchic','Hoenn','fuego','🔥 Fuego',450,[['torchic','Torchic',0],['combusken','Combusken',120],['blaziken','Blaziken',300]]),
+    mkPoke('mudkip','Mudkip','Hoenn','agua','💧 Agua',450,[['mudkip','Mudkip',0],['marshtomp','Marshtomp',120],['swampert','Swampert',300]]),
+    mkPoke('piplup','Piplup','Sinnoh','agua','💧 Agua',450,[['piplup','Piplup',0],['prinplup','Prinplup',120],['empoleon','Empoleon',300]]),
+    mkPoke('froakie','Froakie','Kalos','agua','💧 Agua',450,[['froakie','Froakie',0],['frogadier','Frogadier',120],['greninja','Greninja',300]]),
+    mkPoke('rowlet','Rowlet','Alola','planta','🍃 Planta',450,[['rowlet','Rowlet',0],['dartrix','Dartrix',120],['decidueye','Decidueye',300]])
+  ];
+
+  const EEVEELUTIONS_PIEDRA = {
+    fuego: { id: 'flareon', nombre: 'Flareon', tipoTexto: '🔥 Fuego' },
+    agua: { id: 'vaporeon', nombre: 'Vaporeon', tipoTexto: '💧 Agua' },
+    trueno: { id: 'jolteon', nombre: 'Jolteon', tipoTexto: '⚡ Eléctrico' },
+    hoja: { id: 'leafeon', nombre: 'Leafeon', tipoTexto: '🍃 Planta' },
+    hielo: { id: 'glaceon', nombre: 'Glaceon', tipoTexto: '❄️ Hielo' },
+    solar: { id: 'espeon', nombre: 'Espeon', tipoTexto: '🔮 Psíquico' },
+    lunar: { id: 'umbreon', nombre: 'Umbreon', tipoTexto: '🌙 Siniestro' },
+    brillante: { id: 'sylveon', nombre: 'Sylveon', tipoTexto: '🎀 Hada' }
+  };
+  const ORDEN_EEVEELUTIONS_NATURAL = [
+    'solar','lunar','brillante','agua','trueno','fuego','hoja','hielo'
+  ].map(k => EEVEELUTIONS_PIEDRA[k]);
+
+  let evolucionesObtenidas = [];
+  let estadoPokemon = {};
+
+  const registrarEvolucionUnica = (id, nombre, tipoTexto, baseNombre) => {
+    if (!evolucionesObtenidas.some(e => e.id === id)) {
+      evolucionesObtenidas.push({ id, nombre, tipoTexto, baseNombre });
+    }
+  };
+  const yaTieneEvolucion = id => evolucionesObtenidas.some(e => e.id === id);
+
+  function reiniciarEstadoPokemon() {
+    estadoPokemon = {};
+    evolucionesObtenidas = [];
+    CATALOGO_MASCOTAS.forEach(m => {
+      if (m.categoria === 'pokemon') {
+        estadoPokemon[m.id] = { etapa: 0, xp: 0, eeveeEspecial: null, ciclo: 0 };
+      }
+    });
+  }
+  reiniciarEstadoPokemon();
+
+  const obtenerSiguienteEeveelutionDisponible = () =>
+    ORDEN_EEVEELUTIONS_NATURAL.find(ev => !yaTieneEvolucion(ev.id)) ||
+    ORDEN_EEVEELUTIONS_NATURAL[((estadoPokemon.eevee && estadoPokemon.eevee.ciclo) || 0) % ORDEN_EEVEELUTIONS_NATURAL.length];
+
+  function obtenerFormaActual(m) {
+    if (m.categoria !== 'pokemon') {
+      return {
+        spriteId: m.id, nombre: m.nombre, etapaActual: 1, totalEtapas: 1,
+        esFinal: true, tipoTexto: '', xp: 0, prevReqXp: 0, siguienteReqXp: 0,
+        maxXp: 0, siguienteNombre: ''
+      };
+    }
+    const st = estadoPokemon[m.id] || { etapa: 0, xp: 0, eeveeEspecial: null, ciclo: 0 };
+    if (m.esEevee && st.eeveeEspecial) {
+      return {
+        spriteId: st.eeveeEspecial.id, nombre: st.eeveeEspecial.nombre,
+        etapaActual: 2, totalEtapas: 2, esFinal: true,
+        tipoTexto: st.eeveeEspecial.tipoTexto, xp: st.xp, prevReqXp: 160,
+        siguienteReqXp: m.maxXp, maxXp: m.maxXp,
+        siguienteNombre: `🥚 Huevo de ${m.nombre}`
+      };
+    }
+    const totalEtapas = m.evoluciones.length;
+    const etapaIdx = Math.min(st.etapa, totalEtapas - 1);
+    const actual = m.evoluciones[etapaIdx];
+    const siguiente = m.evoluciones[etapaIdx + 1] || null;
+    const siguienteNombre = !siguiente
+      ? `🥚 Huevo de ${m.nombre}`
+      : m.esEevee ? obtenerSiguienteEeveelutionDisponible().nombre : siguiente.nombre;
+    return {
+      spriteId: actual.id, nombre: actual.nombre,
+      etapaActual: etapaIdx + 1, totalEtapas, esFinal: !siguiente,
+      tipoTexto: m.tipoTexto, xp: st.xp, prevReqXp: actual.reqXp,
+      siguienteReqXp: siguiente ? siguiente.reqXp : m.maxXp,
+      maxXp: m.maxXp, siguienteNombre
+    };
+  }
+
+  let mascotaActual = CATALOGO_MASCOTAS[0];
+  let filtroMascotaActual = 'todos';
+
+  const C = (x, y, r, f, s, w = 2.5) =>
+    `<circle cx='${x}' cy='${y}' r='${r}' fill='${f}'${s ? ` stroke='${s}' stroke-width='${w}'` : ''}/>`;
+  const E = (x, y, rx, ry, f, s, w = 2.5, t = '') =>
+    `<ellipse cx='${x}' cy='${y}' rx='${rx}' ry='${ry}'${t ? ` transform='${t}'` : ''} fill='${f}'${s ? ` stroke='${s}' stroke-width='${w}'` : ''}/>`;
+  const P = (d, f, s, w = 2.5, cap = '') =>
+    `<path d='${d}' fill='${f}'${s ? ` stroke='${s}' stroke-width='${w}'` : ''}${cap ? ` stroke-linecap='${cap}'` : ''}/>`;
+  const PG = (pts, f, s, w = 2) =>
+    `<polygon points='${pts}' fill='${f}'${s ? ` stroke='${s}' stroke-width='${w}'` : ''}/>`;
+  const RC = (x, y, w, h, rx, f, s, sw = 2.5, t = '') =>
+    `<rect x='${x}' y='${y}' width='${w}' height='${h}' rx='${rx}'${t ? ` transform='${t}'` : ''} fill='${f}'${s ? ` stroke='${s}' stroke-width='${sw}'` : ''}/>`;
+
+  function generarSvgMascota(id, triste) {
+    const l = triste ? C(28, 58, 3, '#38bdf8') + C(72, 58, 3, '#38bdf8') : '';
+    const map = {
+      tardigrado: () =>
+        E(20,34,10,6,'#c084fc','#7e22ce') + E(80,34,10,6,'#c084fc','#7e22ce') +
+        E(16,50,11,6,'#c084fc','#7e22ce') + E(84,50,11,6,'#c084fc','#7e22ce') +
+        E(18,66,10,6,'#c084fc','#7e22ce') + E(82,66,10,6,'#c084fc','#7e22ce') +
+        E(26,80,9,6,'#c084fc','#7e22ce') + E(74,80,9,6,'#c084fc','#7e22ce') +
+        RC(24,14,52,72,26,'#e9d5ff','#7e22ce',3) +
+        P('M25 36 Q50 42 75 36','none','#a855f7') +
+        P('M25 54 Q50 60 75 54','none','#a855f7') +
+        P('M27 71 Q50 76 73 71','none','#a855f7') +
+        C(50,27,7.5,'#f472b6','#7e22ce') + C(50,27,3.5,'#831843') +
+        C(37,23,2.8,'#1f2937') + C(63,23,2.8,'#1f2937') +
+        (triste ? C(35,31,2.5,'#38bdf8') + C(65,31,2.5,'#38bdf8') : ''),
+      ajolote: () =>
+        P('M22 36 L8 28 M20 48 L6 48 M22 60 L9 68','none','#ec4899',6,'round') +
+        P('M78 36 L92 28 M80 48 L94 48 M78 60 L91 68','none','#ec4899',6,'round') +
+        E(50,52,32,28,'#fbcfe8','#db2777',3) +
+        C(37,48,4,'#1f2937') + C(63,48,4,'#1f2937') +
+        C(38,47,1.3,'#fff') + C(64,47,1.3,'#fff') +
+        P(triste ? 'M41 63 Q50 56 59 63' : 'M39 58 Q50 67 61 58','none','#9d174d',3,'round') + l,
+      bulbasaur: () =>
+        P('M30 34 C30 14,70 14,70 34 Z','#22c55e','#15803d',3) +
+        P('M50 16 L43 32 M50 16 L57 32','none','#15803d',2.2) +
+        PG('24,38 30,22 40,34','#5eead4','#0f766e',3) +
+        PG('76,38 70,22 60,34','#5eead4','#0f766e',3) +
+        RC(22,32,56,48,22,'#5eead4','#0f766e',3) +
+        PG('45,36 53,35 50,42','#0d9488') +
+        C(36,52,5.5,'#ef4444') + C(64,52,5.5,'#ef4444') +
+        C(36,51,2,'#fff') + C(64,51,2,'#fff') +
+        P(triste ? 'M40 69 Q50 62 60 69' : 'M37 64 Q50 73 63 64','none','#0f766e',3,'round') + l,
+      ivysaur: () =>
+        P('M22 36 L34 24 L42 36 M78 36 L66 24 L58 36','#16a34a','#14532d') +
+        P('M34 32 C34 10,66 10,66 32 Z','#f43f5e','#9f1239') +
+        PG('22,40 28,22 38,35','#2dd4bf','#0f766e',3) +
+        PG('78,40 72,22 62,35','#2dd4bf','#0f766e',3) +
+        RC(20,34,60,48,22,'#2dd4bf','#0f766e',3) +
+        C(35,53,5.5,'#ef4444') + C(65,53,5.5,'#ef4444') +
+        P('M36 65 Q50 73 64 65','none','#0f766e',3,'round') +
+        PG('38,67 41,73 44,68','#fff') + PG('56,68 59,73 62,67','#fff') + l,
+      venusaur: () =>
+        E(50,26,36,11,'#15803d','#14532d') + E(50,18,22,12,'#f43f5e','#9f1239') + C(50,16,6,'#fde047') +
+        PG('18,44 24,25 36,38','#0d9488','#134e4a',3) + PG('82,44 76,25 64,38','#0d9488','#134e4a',3) +
+        RC(16,36,68,48,22,'#14b8a6','#134e4a',3) +
+        C(34,54,5.5,'#ef4444') + C(66,54,5.5,'#ef4444') +
+        P('M32 67 Q50 76 68 67','none','#134e4a',3.5,'round') +
+        PG('34,68 38,75 42,69','#fff') + PG('58,69 62,75 66,68','#fff') + l,
+      charmander: () =>
+        P('M82 66 C92 56,90 42,81 36 C82 44,74 48,76 62 Z','#f97316','#dc2626',2) + C(82,58,4,'#fde047') +
+        C(48,50,31,'#fb923c','#c2410c',3) +
+        E(36,48,4.5,6,'#1d4ed8') + E(60,48,4.5,6,'#1d4ed8') +
+        C(37,46,1.8,'#fff') + C(61,46,1.8,'#fff') +
+        P(triste ? 'M39 66 Q48 59 57 66' : 'M38 61 Q48 70 58 61','none','#9a3412',3,'round') + l,
+      charmeleon: () =>
+        PG('48,22 58,8 62,25','#ea580c','#9a3412',2.5) +
+        P('M82 64 C94 50,92 34,80 28 C82 38,74 44,76 60 Z','#ef4444','#b91c1c',2) +
+        C(48,52,31,'#ea580c','#9a3412',3) +
+        E(36,48,4.5,6,'#15803d') + E(60,48,4.5,6,'#15803d') +
+        P('M31 41 L42 44 M65 41 L54 44','none','#7c2d12') +
+        P('M37 63 Q48 71 59 63','none','#7c2d12',3,'round') + l,
+      charizard: () =>
+        P('M24 44 L4 18 L24 24 L32 38 Z','#0d9488','#c2410c') +
+        P('M76 44 L96 18 L76 24 L68 38 Z','#0d9488','#c2410c') +
+        PG('34,26 28,10 42,22','#fb923c','#9a3412',2.5) + PG('66,26 72,10 58,22','#fb923c','#9a3412',2.5) +
+        E(50,52,30,31,'#f97316','#9a3412',3) +
+        E(38,47,4.5,5.5,'#0284c7') + E(62,47,4.5,5.5,'#0284c7') +
+        P('M32 40 L44 43 M68 40 L56 43','none','#7c2d12') +
+        P('M36 63 Q50 73 64 63','none','#7c2d12',3,'round') +
+        PG('38,65 41,71 44,66','#fff') + PG('56,66 59,71 62,65','#fff') + l,
+      squirtle: () =>
+        C(50,54,34,'#b45309','#78350f') + C(50,48,30,'#38bdf8','#0369a1',3) +
+        E(38,46,4.2,5.8,'#7f1d1d') + E(62,46,4.2,5.8,'#7f1d1d') +
+        C(39,44,1.7,'#fff') + C(63,44,1.7,'#fff') +
+        P(triste ? 'M40 64 Q50 57 60 64' : 'M38 59 Q50 69 62 59','none','#0369a1',3,'round') + l,
+      wartortle: () =>
+        P('M26 36 C12 24,14 10,28 18 C32 22,32 30,30 36 Z','#e0f2fe','#0369a1') +
+        P('M74 36 C88 24,86 10,72 18 C68 22,68 30,70 36 Z','#e0f2fe','#0369a1') +
+        C(50,50,30,'#0284c7','#075985',3) +
+        E(38,47,4.5,6,'#991b1b') + E(62,47,4.5,6,'#991b1b') +
+        P('M38 61 Q50 70 62 61','none','#075985',3,'round') + l,
+      blastoise: () =>
+        RC(14,14,12,22,3,'#94a3b8','#334155',2.5,'rotate(-25 20 25)') +
+        RC(74,14,12,22,3,'#94a3b8','#334155',2.5,'rotate(25 80 25)') +
+        C(50,56,35,'#92400e','#451a03') + RC(20,26,60,54,24,'#0369a1','#0c4a6e',3) +
+        P('M22 58 Q50 66 78 58 L74 74 Q50 82 26 74 Z','#fef3c7') +
+        E(37,45,4.5,5.5,'#991b1b') + E(63,45,4.5,5.5,'#991b1b') +
+        P('M36 63 Q50 71 64 63','none','#78350f',3,'round') + l,
+      pikachu: () =>
+        P('M32 34 L18 10 L38 26 Z','#facc15','#a16207') + PG('18,10 24,20 30,18','#1f2937') +
+        P('M68 34 L82 10 L62 26 Z','#facc15','#a16207') + PG('82,10 76,20 70,18','#1f2937') +
+        C(50,52,30,'#facc15','#ca8a04',3) +
+        C(37,47,4.5,'#1f2937') + C(63,47,4.5,'#1f2937') +
+        C(38,46,1.6,'#fff') + C(64,46,1.6,'#fff') +
+        C(29,58,5.5,'#ef4444') + C(71,58,5.5,'#ef4444') +
+        P('M42 60 Q46 65 50 60 Q54 65 58 60','none','#854d0e',2.5,'round') + l,
+      raichu: () =>
+        P('M32 34 C14 22,12 8,28 14 C34 16,36 26,36 32 Z','#92400e','#451a03') +
+        P('M68 34 C86 22,88 8,72 14 C66 16,64 26,64 32 Z','#92400e','#451a03') +
+        C(50,52,31,'#f97316','#9a3412',3) +
+        C(37,47,4.5,'#1f2937') + C(63,47,4.5,'#1f2937') +
+        C(28,58,6,'#facc15','#ca8a04',1.5) + C(72,58,6,'#facc15','#ca8a04',1.5) +
+        P('M41 61 Q50 69 59 61','none','#7c2d12',2.8,'round') + l,
+      eevee: () =>
+        E(30,24,8,18,'#b45309','#78350f',2.5,'rotate(-22 30 24)') +
+        E(70,24,8,18,'#b45309','#78350f',2.5,'rotate(22 70 24)') +
+        C(50,54,29,'#d97706','#78350f',3) +
+        P('M26 70 Q50 86 74 70 Q64 84 50 82 Q36 84 26 70 Z','#fef3c7') +
+        C(38,50,4.5,'#1f2937') + C(62,50,4.5,'#1f2937') +
+        C(39,49,1.6,'#fff') + C(63,49,1.6,'#fff') +
+        P('M43 62 Q50 68 57 62','none','#78350f',2.5,'round') + l,
+      vaporeon: () =>
+        P('M50 26 L44 8 L56 8 Z','#fde047','#0369a1',2) +
+        PG('26,34 8,24 22,46','#fde047','#0369a1') + PG('74,34 92,24 78,46','#fde047','#0369a1') +
+        C(50,52,29,'#38bdf8','#0369a1',3) + P('M24 70 Q50 86 76 70','none','#fff',7,'round') +
+        C(38,49,4.5,'#1e3a8a') + C(62,49,4.5,'#1e3a8a') +
+        P('M42 61 Q50 68 58 61','none','#0369a1',2.8,'round') + l,
+      jolteon: () =>
+        PG('30,36 16,10 42,26','#facc15','#a16207',2.5) + PG('70,36 84,10 58,26','#facc15','#a16207',2.5) +
+        C(50,52,29,'#fde047','#a16207',3) +
+        PG('24,70 34,82 44,74 50,84 56,74 66,82 76,70','#fff','#cbd5e1',1.5) +
+        C(38,49,4.5,'#1f2937') + C(62,49,4.5,'#1f2937') +
+        P('M42 61 Q50 67 58 61','none','#854d0e',2.8,'round') + l,
+      flareon: () =>
+        E(30,24,8,18,'#ea580c','#9a3412',2.5,'rotate(-22 30 24)') +
+        E(70,24,8,18,'#ea580c','#9a3412',2.5,'rotate(22 70 24)') +
+        P('M42 26 C44 12,58 12,56 26 Z','#fde047') +
+        C(50,54,29,'#f97316','#9a3412',3) +
+        P('M24 68 Q50 88 76 68 Q62 84 50 82 Q38 84 24 68 Z','#fef08a') +
+        C(38,50,4.5,'#1f2937') + C(62,50,4.5,'#1f2937') +
+        P('M42 62 Q50 68 58 62','none','#9a3412',2.8,'round') + l,
+      leafeon: () =>
+        P('M32 34 L18 10 L40 24 Z','#22c55e','#15803d') +
+        P('M68 34 L82 10 L60 24 Z','#22c55e','#15803d') +
+        P('M50 26 C46 14,56 12,54 26 Z','#16a34a') +
+        C(50,54,29,'#fef3c7','#65a30d',3) +
+        C(38,50,4.5,'#78350f') + C(62,50,4.5,'#78350f') +
+        P('M42 62 Q50 68 58 62','none','#4d7c0f',2.8,'round') + l,
+      glaceon: () =>
+        PG('32,32 22,12 42,24','#0284c7','#075985',2.5) + PG('68,32 78,12 58,24','#0284c7','#075985',2.5) +
+        C(50,52,29,'#bae6fd','#0284c7',3) +
+        RC(22,44,8,26,3,'#38bdf8','#0369a1',2) + RC(70,44,8,26,3,'#38bdf8','#0369a1',2) +
+        C(38,49,4.5,'#1e3a8a') + C(62,49,4.5,'#1e3a8a') +
+        P('M42 61 Q50 67 58 61','none','#0369a1',2.8,'round') + l,
+      espeon: () =>
+        PG('28,36 14,8 42,26','#d8b4fe','#7e22ce',2.5) + PG('28,33 19,14 38,26','#581c87') +
+        PG('72,36 86,8 58,26','#d8b4fe','#7e22ce',2.5) + PG('72,33 81,14 62,26','#581c87') +
+        PG('22,52 10,56 22,62','#d8b4fe','#7e22ce') + PG('78,52 90,56 78,62','#d8b4fe','#7e22ce') +
+        C(50,54,29,'#e9d5ff','#7e22ce',3) + C(50,38,4.2,'#ef4444','#991b1b',1.5) +
+        E(38,51,4.2,5.5,'#581c87') + E(62,51,4.2,5.5,'#581c87') +
+        C(39,49,1.5,'#fff') + C(63,49,1.5,'#fff') +
+        P('M43 63 Q50 69 57 63','none','#6b21a8',2.8,'round') + l,
+      umbreon: () =>
+        E(28,23,7.5,19,'#1e293b','#0f172a',2.5,'rotate(-22 28 23)') +
+        E(26,18,5.5,3,'none','#facc15',2.5,'rotate(-22 26 18)') +
+        E(72,23,7.5,19,'#1e293b','#0f172a',2.5,'rotate(22 72 23)') +
+        E(74,18,5.5,3,'none','#facc15',2.5,'rotate(22 74 18)') +
+        C(50,54,29,'#1e293b','#0f172a',3) + C(50,37,5.5,'none','#facc15',2.8) +
+        E(38,51,4.2,5.5,'#ef4444') + E(62,51,4.2,5.5,'#ef4444') +
+        C(39,49,1.5,'#fff') + C(63,49,1.5,'#fff') +
+        P('M43 63 Q50 69 57 63','none','#94a3b8',2.5,'round') + l,
+      sylveon: () =>
+        E(28,23,8,19,'#f472b6','#be185d',2.5,'rotate(-24 28 23)') +
+        E(28,23,3.8,12,'#38bdf8','',0,'rotate(-24 28 23)') +
+        E(72,23,8,19,'#f472b6','#be185d',2.5,'rotate(24 72 23)') +
+        E(72,23,3.8,12,'#38bdf8','',0,'rotate(24 72 23)') +
+        P('M36 74 Q14 78 12 64','none','#f472b6',4.5,'round') +
+        P('M64 74 Q86 78 88 64','none','#38bdf8',4.5,'round') +
+        C(50,53,29,'#fff1f2','#db2777',3) +
+        P('M25 40 Q50 24 75 40 Q62 34 50 36 Q38 34 25 40 Z','#f472b6') +
+        PG('50,74 37,67 37,81','#f472b6','#be185d',1.8) +
+        PG('50,74 63,67 63,81','#f472b6','#be185d',1.8) +
+        C(50,74,4,'#fff','#be185d',1.8) +
+        E(38,50,4.5,5.8,'#0284c7') + E(62,50,4.5,5.8,'#0284c7') +
+        C(39,48,1.7,'#fff') + C(63,48,1.7,'#fff') +
+        P('M43 61 Q50 67 57 61','none','#be185d',2.6,'round') + l,
+      chikorita: () =>
+        P('M50 28 C44 8,72 6,80 20 C68 26,58 28,50 28 Z','#16a34a','#14532d') +
+        RC(26,26,48,54,24,'#bef264','#4d7c0f',3) +
+        C(34,78,4.5,'#15803d') + C(50,80,4.5,'#15803d') + C(66,78,4.5,'#15803d') +
+        E(39,48,4,5.5,'#dc2626') + E(61,48,4,5.5,'#dc2626') +
+        P('M41 61 Q50 68 59 61','none','#3f6212',3,'round') + l,
+      bayleef: () =>
+        P('M48 26 C40 6,76 4,84 22 C70 28,56 28,48 26 Z','#15803d','#14532d') +
+        RC(24,24,52,54,24,'#fef08a','#854d0e',3) +
+        E(34,76,7,5,'#22c55e','#15803d',2) + E(50,78,7,5,'#22c55e','#15803d',2) + E(66,76,7,5,'#22c55e','#15803d',2) +
+        E(38,47,4.2,5.5,'#dc2626') + E(62,47,4.2,5.5,'#dc2626') +
+        P('M40 61 Q50 68 60 61','none','#713f12',3,'round'),
+      meganium: () =>
+        P('M40 28 Q32 10 22 14 M60 28 Q68 10 78 14','none','#ca8a04',3.5,'round') +
+        E(50,74,36,11,'#f43f5e','#be123c') + RC(24,26,52,50,24,'#86efac','#15803d',3) +
+        E(38,47,4.2,5.5,'#ca8a04') + E(62,47,4.2,5.5,'#ca8a04') +
+        P('M39 60 Q50 68 61 60','none','#14532d',3,'round'),
+      cyndaquil: () =>
+        P('M26 30 L20 14 L34 22 L44 10 L50 22 L62 12 L64 26 Z','#f97316','#dc2626',2) +
+        C(50,52,30,'#fef3c7','#92400e',3) +
+        P('M21 46 C24 24,76 24,79 46 C64 40,36 40,21 46 Z','#1e3a8a') +
+        P('M32 52 Q37 46 42 52 M58 52 Q63 46 68 52','none','#1f2937',3,'round') +
+        P('M43 62 Q50 68 57 62','none','#92400e',2.8,'round') + l,
+      quilava: () =>
+        P('M36 28 L44 8 L52 20 L60 10 L64 28 Z','#f97316','#dc2626',2) +
+        E(50,52,31,28,'#fef3c7','#92400e',3) +
+        P('M20 46 C24 24,76 24,80 46 C64 38,36 38,20 46 Z','#1e3a8a') +
+        P('M32 50 L42 53 M68 50 L58 53','none','#dc2626',3,'round') +
+        P('M41 62 Q50 69 59 62','none','#92400e',2.8,'round'),
+      typhlosion: () =>
+        P('M16 56 L10 34 L24 42 L32 22 L44 34 L50 18 L56 34 L68 22 L76 42 L90 34 L84 56 Z','#f97316','#dc2626',2) +
+        E(50,54,30,28,'#fef3c7','#92400e',3) +
+        P('M21 48 C24 26,76 26,79 48 C64 40,36 40,21 48 Z','#172554') +
+        P('M32 51 L43 54 M68 51 L57 54','none','#ef4444',3.2,'round') +
+        P('M38 64 Q50 73 62 64','none','#78350f',3,'round'),
+      totodile: () =>
+        PG('44,22 50,10 56,22','#ef4444','#991b1b') + RC(22,22,56,56,22,'#38bdf8','#0369a1',3) +
+        C(36,40,5,'#ef4444') + C(64,40,5,'#ef4444') +
+        P('M26 56 Q50 68 74 56','none','#0369a1',3) +
+        PG('34,59 38,65 42,60','#fff') + PG('58,60 62,65 66,59','#fff') + l,
+      croconaw: () =>
+        PG('34,24 38,10 44,22','#ef4444','#991b1b') + PG('46,22 50,8 54,22','#ef4444','#991b1b') + PG('56,22 62,10 66,24','#ef4444','#991b1b') +
+        RC(18,22,64,58,22,'#0284c7','#0c4a6e',3) +
+        C(35,40,5,'#ef4444') + C(65,40,5,'#ef4444') +
+        P('M22 56 Q50 70 78 56','none','#0c4a6e',3.5) +
+        PG('30,59 35,67 40,60','#fff') + PG('46,62 50,69 54,62','#fff') + PG('60,60 65,67 70,59','#fff'),
+      treecko: () =>
+        (id !== 'treecko' ? P('M36 22 L20 10 L46 20 M64 22 L80 10 L54 20','#16a34a','#14532d') : '') +
+        C(50,48,31,id === 'sceptile' ? '#22c55e' : '#4ade80','#15803d',3) +
+        P('M26 64 Q50 78 74 64 C70 76,30 76,26 64 Z','#ef4444') +
+        E(36,46,6,7,'#fde047','#15803d',2) + E(64,46,6,7,'#fde047','#15803d',2) +
+        RC(35,41,2.5,10,1,'#1f2937','',0) + RC(63,41,2.5,10,1,'#1f2937','',0) +
+        P('M36 60 Q50 66 64 60','none','#14532d',2.8,'round') + l,
+      torchic: () =>
+        (id === 'blaziken' ? P('M50 28 L26 8 L44 24 L50 12 L56 24 L74 8 Z','#fef3c7','#9a3412') : P('M46 24 L38 10 L50 18 L54 8 L58 20 L66 13 L56 26 Z','#fde047','#ca8a04',2)) +
+        C(50,52,29,id === 'blaziken' ? '#dc2626' : '#fb923c','#9a3412',3) +
+        C(38,48,4,id === 'blaziken' ? '#38bdf8' : '#1f2937') + C(62,48,4,id === 'blaziken' ? '#38bdf8' : '#1f2937') +
+        PG('45,56 55,56 50,64','#fde047','#ca8a04') + l,
+      mudkip: () =>
+        P('M44 26 L44 8 C54 8,58 16,56 26 Z','#0284c7','#075985') +
+        PG('22,46 8,40 16,52 8,60 22,58','#f97316','#c2410c') +
+        PG('78,46 92,40 84,52 92,60 78,58','#f97316','#c2410c') +
+        E(50,52,30,27,id === 'swampert' ? '#0284c7' : '#38bdf8','#0369a1',3) +
+        C(38,46,4,'#1f2937') + C(62,46,4,'#1f2937') +
+        P('M39 59 Q50 67 61 59','none','#0369a1',3,'round') + l,
+      piplup: () =>
+        C(50,50,31,id === 'empoleon' ? '#0f172a' : '#1d4ed8','#1e3a8a',3) +
+        C(40,52,13,'#fff') + C(60,52,13,'#fff') +
+        (id === 'empoleon' ? P('M50 54 L34 20 L45 36 L50 14 L55 36 L66 20 Z','#facc15','#ca8a04',2) : P('M45 35 L50 24 L55 35 Z','#38bdf8')) +
+        C(39,49,3.8,'#1f2937') + C(61,49,3.8,'#1f2937') +
+        PG('45,56 55,56 50,64','#facc15','#ca8a04') + l,
+      froakie: () =>
+        (id === 'greninja' ? PG('30,30 8,16 34,20','#fde047','#1e3a8a',2.5) + PG('70,30 92,16 66,20','#fde047','#1e3a8a',2.5) : C(35,28,11,'#fde047','#0369a1',3) + C(65,28,11,'#fde047','#0369a1',3)) +
+        C(35,30,4.5,'#1f2937') + C(65,30,4.5,'#1f2937') +
+        E(50,52,31,24,id === 'greninja' ? '#1e3a8a' : '#38bdf8','#0369a1',3) +
+        (id === 'greninja' ? P('M22 68 Q50 78 78 68 L74 78 Q50 86 26 78 Z','#f472b6','#be185d',2) : C(32,72,7,'#fff','#cbd5e1',2) + C(44,75,8,'#fff','#cbd5e1',2) + C(56,75,8,'#fff','#cbd5e1',2) + C(68,72,7,'#fff','#cbd5e1',2)) +
+        P('M39 53 Q50 61 61 53','none','#0369a1',3,'round'),
+      rowlet: () =>
+        C(50,50,32,id === 'decidueye' ? '#15803d' : '#e7e5e4','#78716c',3) +
+        P('M22 62 C30 82,70 82,78 62 Z','#d6b88d') +
+        P('M28 44 C28 30,50 32,50 42 C50 32,72 30,72 44 C72 58,50 62,50 62 C50 62,28 58,28 44 Z','#fff') +
+        (id === 'dartrix' ? P('M24 38 Q50 22 76 34 Q56 44 24 38 Z','#16a34a') : '') +
+        C(39,45,4,id === 'decidueye' ? '#dc2626' : '#1f2937') + C(61,45,4,id === 'decidueye' ? '#dc2626' : '#1f2937') +
+        PG('46,49 54,49 50,56','#f97316') +
+        PG('50,67 36,61 36,73','#22c55e','#15803d') + PG('50,67 64,61 64,73','#22c55e','#15803d') + l
+    };
+    const alias = {
+      feraligatr:'croconaw', grovyle:'treecko', sceptile:'treecko',
+      combusken:'torchic', blaziken:'torchic', marshtomp:'mudkip',
+      swampert:'mudkip', prinplup:'piplup', empoleon:'piplup',
+      frogadier:'froakie', greninja:'froakie', dartrix:'rowlet', decidueye:'rowlet'
+    };
+    return `<g>${(map[alias[id] || id] || map.rowlet)()}</g>`;
+  }
+
+  const renderizarAvatarMascota = (m, triste, sz) => m.tipo === 'emoji'
+    ? `<span style="font-size:${sz}px;line-height:1;display:inline-block">${triste ? m.emojiTriste : m.emoji}</span>`
+    : `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" style="display:block">${generarSvgMascota(obtenerFormaActual(m).spriteId, triste)}</svg>`;
+
+  let comida = 100, energia = 100, alegria = 100, monedas = 0;
+  let gameOver = false, intervaloJuego = null, limpiezaMinijuego = null, ticksBuenCuidado = 0;
+
+  const CATALOGO_COMIDA = [
+    ['croqueta','Croqueta Ligera','🍘',5,3,'+3 Comida • +2 XP'],
+    ['galleta','Galleta Pokémon','🍪',10,6,'+6 Comida • +4 XP'],
+    ['pescado','Pescado Fresco','🐟',25,18,'+18 Comida • +8 XP'],
+    ['banquete','Banquete Real','🍣',45,38,'+38 Comida • +15 XP'],
+    ['pollo','Pollo Asado','🍗',75,67,'+67 Comida • +25 XP'],
+    ['festin','Festín Supremo','🍱',110,100,'Llena barra • +38 XP']
+  ].map(([id, nombre, emoji, precio, valorComida, descComida]) => ({
+    id, nombre, emoji, precio, valorComida, descComida
+  }));
+
+  const CATALOGO_PIEDRAS = [
+    ['piedra_fuego','fuego','Piedra Fuego','🔥',60,'Eevee → Flareon (o evoluciona tipo Fuego).'],
+    ['piedra_agua','agua','Piedra Agua','💧',60,'Eevee → Vaporeon (o evoluciona tipo Agua).'],
+    ['piedra_trueno','trueno','Piedra Trueno','⚡',60,'Eevee → Jolteon (o evoluciona tipo Eléctrico).'],
+    ['piedra_hoja','hoja','Piedra Hoja','🍃',60,'Eevee → Leafeon (o evoluciona tipo Planta).'],
+    ['piedra_hielo','hielo','Piedra Hielo','❄️',60,'Eevee → Glaceon (o +25 XP a otro Pokémon).'],
+    ['piedra_solar','solar','Piedra Solar','☀️',60,'Eevee → Espeon (o +25 XP a otro Pokémon).'],
+    ['piedra_lunar','lunar','Piedra Lunar','🌙',60,'Eevee → Umbreon (o +25 XP a otro Pokémon).'],
+    ['piedra_brillante','brillante','Piedra Brillante','✨',70,'Eevee → Sylveon (o 1 etapa a otro Pokémon).']
+  ].map(([id, tipoStone, nombre, emoji, precio, desc]) => ({
+    id, tipoStone, nombre, emoji, precio, desc
+  }));
+
+  let inventario = {}, inventarioPiedras = {};
+  function reiniciarInventario() {
+    inventario = {}; CATALOGO_COMIDA.forEach(i => inventario[i.id] = 0);
+    inventarioPiedras = {}; CATALOGO_PIEDRAS.forEach(p => inventarioPiedras[p.id] = 0);
+  }
+  reiniciarInventario();
+
+  const barComida = $('bar-comida'), barEnergia = $('bar-energia'), barAlegria = $('bar-alegria');
+  const textComida = $('text-comida'), textEnergia = $('text-energia'), textAlegria = $('text-alegria');
+  const coinCount = $('coin-count'), statusComida = $('status-comida'), statusEnergia = $('status-energia'), statusAlegria = $('status-alegria');
+  const petTitle = $('pet-title'), petDisplay = $('pet-display'), petVisual = $('pet-visual'), xpToast = $('xp-toast');
+  const pokeEvoPanel = $('poke-evo-panel'), pokeStageLabel = $('poke-stage-label'), pokeTypePill = $('poke-type-pill');
+  const evoBarFill = $('evo-bar-fill'), pokeNextHint = $('poke-next-hint'), pokeXpText = $('poke-xp-text');
+  const evolutionOverlay = $('evolution-overlay'), evoVisual = $('evo-visual'), evolutionTitle = $('evolution-title'), evolutionDesc = $('evolution-desc'), btnCerrarEvolucion = $('btn-cerrar-evolucion');
+  const eggOverlay = $('egg-overlay'), eggParentVisual = $('egg-parent-visual'), eggTitle = $('egg-title'), eggDesc = $('egg-desc'), btnEclosionarHuevo = $('btn-eclosionar-huevo');
+  const gameOverOverlay = $('game-over-overlay'), gameOverPetVisual = $('game-over-pet-visual');
+  const petSelectOverlay = $('pet-select-overlay'), btnBorrarGuardado = $('btn-borrar-guardado'), petFilterBtns = $$('.pet-filter-btn'), petSelectGrid = $('pet-select-grid');
+  const bgOverlay = $('bg-overlay'), bgColorPicker = $('bg-color-picker'), bgHexLabel = $('bg-hex-label');
+  const bgFileInput = $('bg-file-input'), btnQuitarImagen = $('btn-quitar-imagen'), fitOptionsRow = $('fit-options-row'), fitChips = $$('.fit-chip'), bgFileStatus = $('bg-file-status');
+  const petCard = $('pet-card'), shopOverlay = $('shop-overlay'), shopCoinCount = $('shop-coin-count'), shopFeedback = $('shop-feedback'), shopList = $('shop-list'), shopTabBtns = $$('.shop-tab-btn');
+  const pantryOverlay = $('pantry-overlay'), pantryContent = $('pantry-content'), gamesOverlay = $('games-overlay'), gamesTitle = $('games-title'), gameMenu = $('game-menu'), activeGameArea = $('active-game-area'), minigameResult = $('minigame-result');
+
+  /* Escenarios de habitaciones y patios */
+  const ESCENAS_FICHA = {
+    none: { label: 'Normal', svg: '' },
+    cuarto: {
+      label: '🛏️ Cuarto',
+      svg: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' preserveAspectRatio='none'><rect width='320' height='108' fill='%23fef3c7'/><rect y='108' width='320' height='42' fill='%23d97706'/><path d='M0 122H320M0 136H320' stroke='%23b45309' stroke-width='1.5'/><rect x='24' y='16' width='68' height='54' rx='4' fill='%23bae6fd' stroke='%2392400e' stroke-width='4'/><path d='M58 16V70M24 43H92' stroke='%2392400e' stroke-width='3'/><rect x='228' y='84' width='74' height='32' rx='10' fill='%2393c5fd' stroke='%233b82f6' stroke-width='2'/><ellipse cx='160' cy='128' rx='74' ry='14' fill='%23f472b6' opacity='.85'/></svg>")`
+    },
+    sala: {
+      label: '🛋️ Sala',
+      svg: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' preserveAspectRatio='none'><rect width='320' height='108' fill='%23f3e8ff'/><rect y='108' width='320' height='42' fill='%23e9d5ff'/><rect x='28' y='24' width='64' height='26' rx='4' fill='%23c084fc'/><circle cx='44' cy='20' r='6' fill='%23f472b6'/><circle cx='74' cy='20' r='6' fill='%2338bdf8'/><rect x='262' y='86' width='22' height='24' rx='3' fill='%23d97706'/><circle cx='273' cy='76' r='14' fill='%2322c55e'/><ellipse cx='160' cy='128' rx='82' ry='14' fill='%23fde047'/></svg>")`
+    },
+    patio: {
+      label: '🌳 Patio Día',
+      svg: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' preserveAspectRatio='none'><rect width='320' height='104' fill='%23bae6fd'/><circle cx='274' cy='26' r='15' fill='%23fde047'/><path d='M36 30a12 10 0 1 1 20 0h12a9 8 0 1 1 0 16H32a9 8 0 1 1 4-16z' fill='%23fff' opacity='.9'/><path d='M0 78H320V104H0z' fill='%23d97706'/><path d='M20 72v32M60 72v32M100 72v32M140 72v32M180 72v32M220 72v32M260 72v32M300 72v32' stroke='%23b45309' stroke-width='4'/><rect y='102' width='320' height='48' fill='%234ade80'/><circle cx='42' cy='124' r='4' fill='%23f43f5e'/><circle cx='278' cy='128' r='4' fill='%23facc15'/></svg>")`
+    },
+    jardin: {
+      label: '🌙 Patio Noche',
+      svg: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' preserveAspectRatio='none'><rect width='320' height='106' fill='%231e1b4b'/><circle cx='270' cy='26' r='13' fill='%23fef08a'/><circle cx='275' cy='22' r='11' fill='%231e1b4b'/><circle cx='52' cy='22' r='2' fill='%23fff'/><circle cx='120' cy='16' r='2' fill='%23fff'/><circle cx='195' cy='28' r='2' fill='%23fff'/><circle cx='35' cy='96' r='22' fill='%23065f46'/><circle cx='286' cy='96' r='24' fill='%23065f46'/><rect y='104' width='320' height='46' fill='%23047857'/><rect x='76' y='68' width='4' height='38' fill='%23475569'/><circle cx='78' cy='64' r='8' fill='%23fde047'/></svg>")`
+    },
+    terraza: {
+      label: '🌅 Terraza',
+      svg: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 150' preserveAspectRatio='none'><rect width='320' height='58' fill='%23fed7aa'/><rect y='58' width='320' height='48' fill='%23fecdd3'/><path d='M0 78H320M0 104H320' stroke='%2364748b' stroke-width='3'/><path d='M30 78v26M70 78v26M110 78v26M150 78v26M190 78v26M230 78v26M270 78v26' stroke='%2364748b' stroke-width='2'/><rect y='106' width='320' height='44' fill='%23fdba74'/><rect x='254' y='86' width='22' height='22' rx='3' fill='%23c2410c'/><circle cx='265' cy='78' r='12' fill='%2316a34a'/></svg>")`
+    }
+  };
+
+  /* Controles de Personalizar */
+  const COLORES_SWATCH = ['#F7F0F5','#FCE7F3','#E0F2FE','#DCFCE7','#FEF3C7','#1E293B'];
+  const PATRONES_LIST = [['none','Liso'],['grid','Cuadros'],['dots','Lunares'],['stripes','Rayas'],['paws','Patitas'],['hearts','Corazones']];
+  const CARCASAS_LIST = [['','Normal'],['rosa','🌸 Rosa'],['azul','💎 Azul'],['morado','👾 Morado'],['banana','🍌 Banana']];
+  const SONIDOS_LIST = [['silencio','🔇 Silencio'],['retro','👾 Retro'],['burbuja','🫧 Burbuja'],['cristal','🔔 Cristal']];
+  const MUSICAS_LIST = [['silencio','🔇 Silencio'],['chill','🌙 Noche'],['alegre','☀️ Alegre'],['retro','🕹️ 8-Bit']];
+
+  $('swatch-row').insertAdjacentHTML('beforeend', COLORES_SWATCH.map(c =>
+    `<button type="button" class="color-swatch" data-color="${c}" style="background:${c}"></button>`
+  ).join(''));
+  $('patterns-grid').innerHTML = PATRONES_LIST.map(([k, l]) =>
+    `<button type="button" class="pattern-btn" data-pattern="${k}"><div class="pattern-preview" data-prev="${k}"></div><span>${l}</span></button>`
+  ).join('');
+  $('room-grid').innerHTML = Object.entries(ESCENAS_FICHA).map(([k, v]) =>
+    `<button type="button" class="room-btn" data-room="${k}"><div class="room-preview" style="background-color:#f8fafc;background-image:${v.svg || 'none'}"></div><span>${v.label}</span></button>`
+  ).join('');
+  $('shell-grid').innerHTML = CARCASAS_LIST.map(([k, l]) =>
+    `<button type="button" class="shell-btn" data-shell="${k}">${l}</button>`
+  ).join('');
+  $('sound-grid').innerHTML = SONIDOS_LIST.map(([k, l]) =>
+    `<button type="button" class="sound-btn" data-sound="${k}">${l}</button>`
+  ).join('');
+  $('music-grid').innerHTML = MUSICAS_LIST.map(([k, l]) =>
+    `<button type="button" class="music-btn" data-music="${k}">${l}</button>`
+  ).join('');
+
+  let pokemonPendienteHuevo = null, pestanaTiendaActual = 'comida';
+  const DEFAULT_FONDO = {
+    color: '#F7F0F5', pattern: 'none', customImage: null, imageFit: 'cover',
+    petRoom: 'none', shell: '', buttonSound: 'retro', bgMusic: 'silencio'
+  };
+  let fondoConfig = { ...DEFAULT_FONDO };
+  let toastTimer = null, confirmarBorradoTimer = null, audioCtx = null;
+  let musicTimer = null, musicStep = 0, musicaActualSonando = 'silencio', musicaPausadaPorMinijuego = false;
+
+  const PISTAS_MUSICA = {
+    chill: { tempo: 420, tipo: 'sine', vol: 0.032, dur: 0.55, notas: [261.63,329.63,392,493.88,392,329.63,293.66,349.23,440,523.25,440,349.23,220,261.63,329.63,392] },
+    alegre: { tempo: 250, tipo: 'triangle', vol: 0.028, dur: 0.22, notas: [523.25,0,659.25,783.99,659.25,523.25,587.33,0,698.46,880,783.99,659.25,587.33,659.25,523.25,0] },
+    retro: { tempo: 215, tipo: 'square', vol: 0.016, dur: 0.16, notas: [329.63,392,493.88,659.25,587.33,493.88,392,329.63,293.66,349.23,440,587.33,523.25,493.88,392,0] }
+  };
+
+  function getAudioCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function actualizarMusicaFondo(forzar = false) {
+    const modo = musicaPausadaPorMinijuego ? 'silencio' : (fondoConfig.bgMusic || 'silencio');
+    if (!forzar && modo === musicaActualSonando) return;
+    clearInterval(musicTimer); musicTimer = null; musicaActualSonando = 'silencio';
+    const pista = PISTAS_MUSICA[modo];
+    if (!pista) return;
+    musicaActualSonando = modo; musicStep = 0;
+    try { getAudioCtx(); } catch (e) { return; }
+    const paso = () => {
+      if (!audioCtx || audioCtx.state !== 'running') return;
+      const freq = pista.notas[musicStep++ % pista.notas.length];
+      if (!freq) return;
+      try {
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = pista.tipo; osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(pista.vol, now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + pista.dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + pista.dur + 0.02);
+      } catch (e) {}
+    };
+    paso();
+    musicTimer = setInterval(paso, pista.tempo);
+  }
+
+  ['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => {
+    if (fondoConfig.bgMusic && fondoConfig.bgMusic !== 'silencio' && !musicaPausadaPorMinijuego) {
+      if (!audioCtx) actualizarMusicaFondo(true);
+      else if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    }
+  }));
+
+  function reproducirSonidoBoton(modo = fondoConfig.buttonSound) {
+    if (!modo || modo === 'silencio') return;
+    try {
+      const ctx = getAudioCtx(), now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.connect(g); g.connect(ctx.destination);
+      if (modo === 'retro') {
+        osc.type = 'square'; osc.frequency.setValueAtTime(660, now); osc.frequency.setValueAtTime(880, now + 0.035);
+        g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+        osc.start(now); osc.stop(now + 0.085);
+      } else if (modo === 'burbuja') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(340, now); osc.frequency.exponentialRampToValueAtTime(720, now + 0.095);
+        g.gain.setValueAtTime(0.11, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+        osc.start(now); osc.stop(now + 0.095);
+      } else if (modo === 'cristal') {
+        osc.type = 'sine'; osc.frequency.setValueAtTime(1046.5, now); osc.frequency.setValueAtTime(1318.51, now + 0.045);
+        g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button, .pet-option-card');
+    if (btn && !btn.disabled && !btn.classList.contains('sound-btn') && !btn.classList.contains('music-btn') && !btn.classList.contains('sekai-key-btn')) {
+      reproducirSonidoBoton();
+    }
+  });
+
+  const limitar = v => Math.max(0, Math.min(100, Math.round(v)));
+
+  function guardarProgreso() {
+    const base = {
+      monedas, comida, energia, alegria, ticksBuenCuidado, gameOver,
+      mascotaActualId: mascotaActual.id, inventario, inventarioPiedras,
+      evolucionesObtenidas, estadoPokemon, fondoConfig
+    };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(base)); }
+    catch (e) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          ...base, fondoConfig: { ...fondoConfig, customImage: null }
+        }));
+      } catch (e2) {}
+    }
+  }
+
+  function cargarProgreso() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!d || typeof d !== 'object') return;
+      if (Number.isFinite(d.monedas)) monedas = Math.max(0, d.monedas);
+      if (Number.isFinite(d.comida)) comida = limitar(d.comida);
+      if (Number.isFinite(d.energia)) energia = limitar(d.energia);
+      if (Number.isFinite(d.alegria)) alegria = limitar(d.alegria);
+      if (Number.isFinite(d.ticksBuenCuidado)) ticksBuenCuidado = d.ticksBuenCuidado;
+      if (d.gameOver || (comida <= 0 && energia <= 0)) {
+        comida = 100; energia = 100; alegria = 100; gameOver = false;
+      }
+      if (d.mascotaActualId) {
+        mascotaActual = CATALOGO_MASCOTAS.find(m => m.id === d.mascotaActualId) || mascotaActual;
+      }
+      if (d.inventario) CATALOGO_COMIDA.forEach(i => {
+        if (Number.isFinite(d.inventario[i.id])) inventario[i.id] = Math.max(0, d.inventario[i.id]);
+      });
+      if (d.inventarioPiedras) CATALOGO_PIEDRAS.forEach(p => {
+        if (Number.isFinite(d.inventarioPiedras[p.id])) inventarioPiedras[p.id] = Math.max(0, d.inventarioPiedras[p.id]);
+      });
+      if (Array.isArray(d.evolucionesObtenidas)) {
+        evolucionesObtenidas = d.evolucionesObtenidas.filter(e => e && e.id && e.nombre);
+      }
+      if (d.estadoPokemon) CATALOGO_MASCOTAS.forEach(m => {
+        const s = d.estadoPokemon[m.id];
+        if (m.categoria === 'pokemon' && s) {
+          estadoPokemon[m.id] = {
+            etapa: Number.isFinite(s.etapa) ? s.etapa : 0,
+            xp: Number.isFinite(s.xp) ? s.xp : 0,
+            eeveeEspecial: s.eeveeEspecial || null,
+            ciclo: Number.isFinite(s.ciclo) ? s.ciclo : 0
+          };
+        }
+      });
+      if (d.fondoConfig) {
+        const fc = d.fondoConfig;
+        fondoConfig = {
+          color: fc.color || '#F7F0F5',
+          pattern: fc.pattern || 'none',
+          customImage: fc.customImage || null,
+          imageFit: fc.imageFit || 'cover',
+          petRoom: ESCENAS_FICHA[fc.petRoom] ? fc.petRoom : 'none',
+          shell: ['rosa','azul','morado','banana'].includes(fc.shell) ? fc.shell : '',
+          buttonSound: ['silencio','retro','burbuja','cristal'].includes(fc.buttonSound) ? fc.buttonSound : 'retro',
+          bgMusic: ['silencio','chill','alegre','retro'].includes(fc.bgMusic) ? fc.bgMusic : 'silencio'
+        };
+        if (fondoConfig.customImage) bgFileStatus.textContent = 'Imagen guardada restaurada';
+        fitChips.forEach(c => c.classList.toggle('active', c.dataset.fit === fondoConfig.imageFit));
+      }
+    } catch (e) {}
+  }
+
+  function mostrarToastXp(t) {
+    xpToast.textContent = t; xpToast.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => xpToast.classList.remove('show'), 1300);
+  }
+
+  function cerrarTodosModales() {
+    [shopOverlay, pantryOverlay, petSelectOverlay, bgOverlay].forEach(el => el.style.display = 'none');
+    cerrarPanelJuegos();
+  }
+
+  function lanzarAnimacionEvolucion(nAnt, sAnt, nNue, sNue) {
+    cerrarTodosModales();
+    btnCerrarEvolucion.style.display = 'none';
+    evolutionTitle.textContent = `✨ ¡¿Qué?! ¡${nAnt} está evolucionando!`;
+    evolutionDesc.textContent = 'Tus cuidados están haciendo brillar a tu Pokémon...';
+    evoVisual.innerHTML = `<svg class="evo-glow" width="104" height="104" viewBox="0 0 100 100">${generarSvgMascota(sAnt, false)}</svg>`;
+    evolutionOverlay.style.display = 'flex';
+    setTimeout(() => {
+      evoVisual.innerHTML = `<svg class="evo-burst" width="112" height="112" viewBox="0 0 100 100">${generarSvgMascota(sNue, false)}</svg>`;
+      evolutionTitle.textContent = `🎉 ¡Evolucionó a ${nNue}!`;
+      evolutionDesc.textContent = `¡${nNue} es único en tu equipo! Síguelo cuidando hasta el máximo para que deje un huevo.`;
+      btnCerrarEvolucion.style.display = 'inline-block';
+      actualizarInterfaz();
+    }, 1700);
+  }
+  btnCerrarEvolucion.addEventListener('click', () => evolutionOverlay.style.display = 'none');
+
+  function lanzarEventoHuevo(mBase, fFinal) {
+    cerrarTodosModales(); evolutionOverlay.style.display = 'none';
+    pokemonPendienteHuevo = mBase;
+    const ini = mBase.evoluciones[0];
+    eggParentVisual.innerHTML = `<svg width="78" height="78" viewBox="0 0 100 100">${generarSvgMascota(fFinal.spriteId, false)}</svg>`;
+    eggTitle.textContent = `🥚 ¡${fFinal.nombre} llegó al máximo!`;
+    eggDesc.textContent = `${fFinal.nombre} queda registrado en tu colección única y ha dejado un Huevo del que nacerá ${ini.nombre}.`;
+    btnEclosionarHuevo.style.display = 'inline-block';
+    eggOverlay.style.display = 'flex';
+  }
+
+  btnEclosionarHuevo.addEventListener('click', () => {
+    if (!pokemonPendienteHuevo) return;
+    const base = pokemonPendienteHuevo, ini = base.evoluciones[0];
+    btnEclosionarHuevo.style.display = 'none';
+    eggTitle.textContent = '✨ ¡El huevo está eclosionando!';
+    eggDesc.textContent = '¡Mira quién está saliendo del cascarón...!';
+    setTimeout(() => {
+      estadoPokemon[base.id] = {
+        etapa: 0, xp: 0, eeveeEspecial: null,
+        ciclo: ((estadoPokemon[base.id] && estadoPokemon[base.id].ciclo) || 0) + 1
+      };
+      eggParentVisual.innerHTML = `<svg class="evo-burst" width="96" height="96" viewBox="0 0 100 100">${generarSvgMascota(ini.id, false)}</svg>`;
+      eggTitle.textContent = `🐣 ¡Nació ${ini.nombre}!`;
+      eggDesc.textContent = `Tu nuevo ${ini.nombre} está listo para volver a crecer y evolucionar.`;
+      actualizarInterfaz();
+      setTimeout(() => { eggOverlay.style.display = 'none'; pokemonPendienteHuevo = null; }, 1800);
+    }, 950);
+  });
+
+  function otorgarXpCuidado(cant) {
+    if (mascotaActual.categoria !== 'pokemon' || gameOver) return;
+    const f = obtenerFormaActual(mascotaActual), st = estadoPokemon[mascotaActual.id];
+    if (f.esFinal) {
+      if (st.xp >= mascotaActual.maxXp) return;
+      st.xp = Math.min(mascotaActual.maxXp, st.xp + cant);
+      mostrarToastXp(`+${cant} XP ✨`); actualizarInterfaz();
+      if (st.xp >= mascotaActual.maxXp) lanzarEventoHuevo(mascotaActual, f);
+      return;
+    }
+    st.xp += cant; mostrarToastXp(`+${cant} XP ✨`);
+    if (mascotaActual.esEevee && st.xp >= mascotaActual.evoluciones[1].reqXp) {
+      const dest = obtenerSiguienteEeveelutionDisponible();
+      st.etapa = 1; st.eeveeEspecial = dest;
+      registrarEvolucionUnica(dest.id, dest.nombre, dest.tipoTexto, mascotaActual.nombre);
+      actualizarInterfaz(); lanzarAnimacionEvolucion(f.nombre, f.spriteId, dest.nombre, dest.id);
+      return;
+    }
+    const sig = !mascotaActual.esEevee && mascotaActual.evoluciones[st.etapa + 1];
+    if (sig && st.xp >= sig.reqXp) {
+      st.etapa++;
+      registrarEvolucionUnica(sig.id, sig.nombre, mascotaActual.tipoTexto, mascotaActual.nombre);
+      actualizarInterfaz(); lanzarAnimacionEvolucion(f.nombre, f.spriteId, sig.nombre, sig.id);
+      return;
+    }
+    actualizarInterfaz();
+  }
+
+  function aplicarPiedraEvolutiva(piedra) {
+    if (mascotaActual.categoria !== 'pokemon') {
+      shopFeedback.style.color = '#dc2626';
+      shopFeedback.textContent = '¡Solo los Pokémon pueden usar Piedras Evolutivas!';
+      return;
+    }
+    const f = obtenerFormaActual(mascotaActual), st = estadoPokemon[mascotaActual.id];
+    if (mascotaActual.esEevee && EEVEELUTIONS_PIEDRA[piedra.tipoStone]) {
+      if (st.eeveeEspecial) {
+        shopFeedback.style.color = '#dc2626';
+        shopFeedback.textContent = `${f.nombre} ya evolucionó. Llévalo al máximo para obtener un huevo.`;
+        return;
+      }
+      const dest = EEVEELUTIONS_PIEDRA[piedra.tipoStone];
+      inventarioPiedras[piedra.id]--; st.etapa = 1;
+      st.xp = mascotaActual.evoluciones[1].reqXp; st.eeveeEspecial = dest;
+      registrarEvolucionUnica(dest.id, dest.nombre, dest.tipoTexto, mascotaActual.nombre);
+      actualizarInterfaz(); lanzarAnimacionEvolucion(f.nombre, f.spriteId, dest.nombre, dest.id);
+      return;
+    }
+    if (f.esFinal) {
+      shopFeedback.style.color = '#dc2626';
+      shopFeedback.textContent = `${f.nombre} ya está en su evolución final.`;
+      return;
+    }
+    if (piedra.tipoStone === 'brillante' || piedra.tipoStone === mascotaActual.tipoElem) {
+      const sig = mascotaActual.evoluciones[++st.etapa];
+      inventarioPiedras[piedra.id]--; st.xp = Math.max(st.xp, sig.reqXp);
+      registrarEvolucionUnica(sig.id, sig.nombre, mascotaActual.tipoTexto, mascotaActual.nombre);
+      actualizarInterfaz(); lanzarAnimacionEvolucion(f.nombre, f.spriteId, sig.nombre, sig.id);
+    } else if (['hielo','solar','lunar'].includes(piedra.tipoStone)) {
+      inventarioPiedras[piedra.id]--; shopOverlay.style.display = 'none'; otorgarXpCuidado(25);
+    } else {
+      shopFeedback.style.color = '#dc2626';
+      shopFeedback.textContent = `${f.nombre} (${mascotaActual.tipoTexto}) no reacciona a la ${piedra.nombre}.`;
+    }
+  }
+
+  /* Catálogo de Mascotas */
+  function renderizarSelectorMascotas() {
+    petSelectGrid.scrollTop = 0;
+    if (filtroMascotaActual === 'obtenidos') {
+      if (!evolucionesObtenidas.length) {
+        petSelectGrid.classList.add('empty-mode');
+        petSelectGrid.innerHTML =
+          `<span style="font-size:2.8rem;margin-bottom:6px">🥚</span>` +
+          `<p style="font-size:.85rem;color:#4b5563;font-weight:700">Aún no has conseguido evoluciones</p>` +
+          `<p style="font-size:.75rem;color:#6b7280;margin-top:4px;max-width:240px">Cuida a tus Pokémon o usa Piedras Evolutivas. Cada evolución única quedará guardada aquí sin repetirse.</p>`;
+        return;
+      }
+      petSelectGrid.classList.remove('empty-mode');
+      petSelectGrid.innerHTML = evolucionesObtenidas.map(ev =>
+        `<div class="pet-option-card unique-trophy" title="De ${ev.baseNombre}">` +
+        `<div class="pet-option-avatar"><svg width="40" height="40" viewBox="0 0 100 100">${generarSvgMascota(ev.id, false)}</svg></div>` +
+        `<span class="pet-option-name">${ev.nombre}</span>` +
+        `<span class="pet-option-tag tag-obtenido">🏆 Única</span></div>`
+      ).join('');
+      return;
+    }
+    petSelectGrid.classList.remove('empty-mode');
+    const lista = filtroMascotaActual === 'todos'
+      ? CATALOGO_MASCOTAS
+      : CATALOGO_MASCOTAS.filter(m => m.categoria === filtroMascotaActual);
+    petSelectGrid.innerHTML = lista.map(m => {
+      const f = obtenerFormaActual(m);
+      const activa = m.id === mascotaActual.id;
+      const tag = activa ? 'tag-activa' : m.categoria === 'pokemon' ? 'tag-pokemon' : m.categoria === 'raros' ? 'tag-raro' : '';
+      const sub = activa ? '✓ Activa' : m.categoria === 'pokemon' ? `${m.etiqueta} • ${f.etapaActual}/${f.totalEtapas}` : m.etiqueta;
+      return `<div role="button" tabindex="0" class="pet-option-card ${activa ? 'selected' : ''}" data-pet-id="${m.id}">` +
+        `<div class="pet-option-avatar">${renderizarAvatarMascota(m, false, 40)}</div>` +
+        `<span class="pet-option-name">${f.nombre}</span>` +
+        `<span class="pet-option-tag ${tag}">${sub}</span></div>`;
+    }).join('');
+  }
+
+  function seleccionarMascotaDesdeElemento(target) {
+    const card = target && target.closest('.pet-option-card[data-pet-id]');
+    if (!card) return;
+    const encontrada = CATALOGO_MASCOTAS.find(m => m.id === card.dataset.petId);
+    if (!encontrada) return;
+    mascotaActual = encontrada;
+    renderizarSelectorMascotas();
+    actualizarInterfaz();
+    setTimeout(() => { petSelectOverlay.style.display = 'none'; }, 160);
+  }
+
+  petSelectGrid.addEventListener('click', e => seleccionarMascotaDesdeElemento(e.target));
+  petSelectGrid.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      seleccionarMascotaDesdeElemento(e.target);
+    }
+  });
+
+  function resetearBotonBorrado() {
+    btnBorrarGuardado.classList.remove('confirming');
+    btnBorrarGuardado.textContent = '🗑️ Reiniciar';
+    clearTimeout(confirmarBorradoTimer);
+  }
+
+  btnBorrarGuardado.addEventListener('click', () => {
+    if (!btnBorrarGuardado.classList.contains('confirming')) {
+      btnBorrarGuardado.classList.add('confirming');
+      btnBorrarGuardado.textContent = '¿Seguro?';
+      confirmarBorradoTimer = setTimeout(resetearBotonBorrado, 3000);
+      return;
+    }
+    resetearBotonBorrado();
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    comida = energia = alegria = 100;
+    monedas = ticksBuenCuidado = 0;
+    gameOver = false; pokemonPendienteHuevo = null;
+    mascotaActual = CATALOGO_MASCOTAS[0];
+    reiniciarInventario(); reiniciarEstadoPokemon();
+    fondoConfig = { ...DEFAULT_FONDO };
+    fitChips.forEach(c => c.classList.toggle('active', c.dataset.fit === 'cover'));
+    bgFileStatus.textContent = 'Ninguna imagen importada';
+    aplicarFondo(); renderizarSelectorMascotas(); actualizarInterfaz();
+  });
+
+  function abrirSelectorMascota() {
+    if (gameOver) return;
+    resetearBotonBorrado();
+    cerrarTodosModales();
+    renderizarSelectorMascotas();
+    petSelectOverlay.style.display = 'flex';
+  }
+  $('btn-elegir-mascota').addEventListener('click', abrirSelectorMascota);
+  petVisual.addEventListener('click', abrirSelectorMascota);
+  $('btn-cerrar-mascota').addEventListener('click', () => {
+    resetearBotonBorrado();
+    petSelectOverlay.style.display = 'none';
+  });
+
+  petFilterBtns.forEach(b => b.addEventListener('click', () => {
+    filtroMascotaActual = b.dataset.cat;
+    petFilterBtns.forEach(x => x.classList.toggle('active', x === b));
+    renderizarSelectorMascotas();
+  }));
+
+  function generarEstilosPatron(p, col) {
+    const c = col.replace('#', '');
+    const osc = (.299 * parseInt(c.slice(0,2),16) + .587 * parseInt(c.slice(2,4),16) + .114 * parseInt(c.slice(4,6),16)) / 255 < .45;
+    const tr = osc ? 'rgba(255,255,255,.15)' : 'rgba(0,0,0,.08)';
+    const hx = osc ? '%23ffffff' : '%23000000';
+    const op = osc ? '.16' : '.09';
+    if (p === 'grid') return { image: `linear-gradient(${tr} 1px,transparent 1px),linear-gradient(90deg,${tr} 1px,transparent 1px)`, size: '26px 26px', repeat: 'repeat' };
+    if (p === 'dots') return { image: `radial-gradient(${tr} 2.2px,transparent 2.2px)`, size: '20px 20px', repeat: 'repeat' };
+    if (p === 'stripes') return { image: `repeating-linear-gradient(45deg,${tr} 0,${tr} 6px,transparent 6px,transparent 18px)`, size: 'auto', repeat: 'repeat' };
+    if (p === 'paws') return { image: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48' fill='${hx}' fill-opacity='${op}'><circle cx='16' cy='14' r='2.5'/><circle cx='22' cy='11' r='2.5'/><circle cx='28' cy='11' r='2.5'/><circle cx='34' cy='14' r='2.5'/><path d='M18 22c0-3 3.5-5 7-5s7 2 7 5c0 2.5-2.2 4-4.5 4-.9 0-1.6-.4-2.5-.4s-1.6.4-2.5.4c-2.3 0-4.5-1.5-4.5-4z'/></svg>")`, size: '48px 48px', repeat: 'repeat' };
+    if (p === 'hearts') return { image: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44' fill='${hx}' fill-opacity='${op}'><path d='M22 33s-9-5.6-9-12.2c0-3.1 2.4-5.5 5.4-5.5 1.8 0 3.1.9 3.6 2 .5-1.1 1.8-2 3.6-2 3 0 5.4 2.4 5.4 5.5C31 27.4 22 33 22 33z'/></svg>")`, size: '44px 44px', repeat: 'repeat' };
+    return { image: 'none', size: 'auto', repeat: 'repeat' };
+  }
+
+  function aplicarFondo() {
+    document.body.style.backgroundColor = fondoConfig.color;
+    bgColorPicker.value = fondoConfig.color;
+    bgHexLabel.textContent = fondoConfig.color.toUpperCase();
+    $$('.color-swatch').forEach(s => s.classList.toggle('active', s.dataset.color.toUpperCase() === fondoConfig.color.toUpperCase()));
+    $$('.pattern-btn').forEach(b => b.classList.toggle('active', !fondoConfig.customImage && b.dataset.pattern === fondoConfig.pattern));
+    $$('.room-btn').forEach(b => b.classList.toggle('active', b.dataset.room === (fondoConfig.petRoom || 'none')));
+    petCard.className = `pet-card${fondoConfig.shell ? ` tama-shell tama-${fondoConfig.shell}` : ''}`;
+    $$('.shell-btn').forEach(b => b.classList.toggle('active', b.dataset.shell === (fondoConfig.shell || '')));
+    $$('.sound-btn').forEach(b => b.classList.toggle('active', b.dataset.sound === (fondoConfig.buttonSound || 'retro')));
+    $$('.music-btn').forEach(b => b.classList.toggle('active', b.dataset.music === (fondoConfig.bgMusic || 'silencio')));
+
+    const escena = ESCENAS_FICHA[fondoConfig.petRoom || 'none'] || ESCENAS_FICHA.none;
+    petDisplay.classList.toggle('has-scene', !!escena.svg);
+    petDisplay.style.backgroundImage = escena.svg || 'none';
+
+    actualizarMusicaFondo();
+    $$('.pattern-preview').forEach(p => {
+      const t = p.dataset.prev, e = generarEstilosPatron(t, fondoConfig.color);
+      p.style.backgroundColor = fondoConfig.color;
+      p.style.backgroundImage = e.image;
+      p.style.backgroundSize = t === 'grid' || t === 'dots' ? '12px 12px' : t === 'paws' || t === 'hearts' ? '24px 24px' : e.size;
+    });
+    if (fondoConfig.customImage) {
+      document.body.style.backgroundImage = `url("${fondoConfig.customImage}")`;
+      const rep = fondoConfig.imageFit === 'repeat';
+      document.body.style.backgroundSize = rep ? '180px auto' : 'cover';
+      document.body.style.backgroundRepeat = rep ? 'repeat' : 'no-repeat';
+      document.body.style.backgroundPosition = rep ? 'top left' : 'center';
+      btnQuitarImagen.style.display = 'inline-block';
+      fitOptionsRow.style.display = 'flex';
+    } else {
+      const e = generarEstilosPatron(fondoConfig.pattern, fondoConfig.color);
+      document.body.style.backgroundImage = e.image;
+      document.body.style.backgroundSize = e.size;
+      document.body.style.backgroundRepeat = e.repeat;
+      document.body.style.backgroundPosition = 'top left';
+      btnQuitarImagen.style.display = 'none';
+      fitOptionsRow.style.display = 'none';
+    }
+    guardarProgreso();
+  }
+
+  $('btn-fondo').addEventListener('click', () => { if (!gameOver) { cerrarTodosModales(); aplicarFondo(); bgOverlay.style.display = 'flex'; } });
+  $('btn-cerrar-fondo').addEventListener('click', () => bgOverlay.style.display = 'none');
+  bgColorPicker.addEventListener('input', e => { fondoConfig.color = e.target.value; aplicarFondo(); });
+  $$('.color-swatch').forEach(s => s.addEventListener('click', () => { fondoConfig.color = s.dataset.color; aplicarFondo(); }));
+  $$('.pattern-btn').forEach(b => b.addEventListener('click', () => { fondoConfig.pattern = b.dataset.pattern; fondoConfig.customImage = null; bgFileStatus.textContent = 'Ninguna imagen importada'; aplicarFondo(); }));
+  $$('.room-btn').forEach(b => b.addEventListener('click', () => { fondoConfig.petRoom = b.dataset.room; aplicarFondo(); }));
+  $$('.shell-btn').forEach(b => b.addEventListener('click', () => { fondoConfig.shell = b.dataset.shell; aplicarFondo(); }));
+  $$('.sound-btn').forEach(b => b.addEventListener('click', () => { fondoConfig.buttonSound = b.dataset.sound; aplicarFondo(); reproducirSonidoBoton(fondoConfig.buttonSound); }));
+  $$('.music-btn').forEach(b => b.addEventListener('click', () => { fondoConfig.bgMusic = b.dataset.music; aplicarFondo(); actualizarMusicaFondo(true); }));
+  $('btn-subir-imagen').addEventListener('click', () => bgFileInput.click());
+  bgFileInput.addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = ev => { fondoConfig.customImage = ev.target.result; bgFileStatus.textContent = `Cargada: ${f.name}`; aplicarFondo(); };
+    r.readAsDataURL(f); bgFileInput.value = '';
+  });
+  btnQuitarImagen.addEventListener('click', () => { fondoConfig.customImage = null; bgFileStatus.textContent = 'Ninguna imagen importada'; aplicarFondo(); });
+  fitChips.forEach(c => c.addEventListener('click', () => { fondoConfig.imageFit = c.dataset.fit; fitChips.forEach(x => x.classList.toggle('active', x === c)); aplicarFondo(); }));
+  $('btn-reset-fondo').addEventListener('click', () => {
+    fondoConfig = { ...DEFAULT_FONDO };
+    fitChips.forEach(c => c.classList.toggle('active', c.dataset.fit === 'cover'));
+    bgFileStatus.textContent = 'Ninguna imagen importada';
+    aplicarFondo();
+  });
+
+  function actualizarInterfaz() {
+    barComida.style.width = `${comida}%`; barEnergia.style.width = `${energia}%`; barAlegria.style.width = `${alegria}%`;
+    textComida.textContent = `${comida}%`; textEnergia.textContent = `${energia}%`; textAlegria.textContent = `${alegria}%`;
+    coinCount.textContent = monedas;
+    statusComida.style.display = comida < 30 ? 'block' : 'none';
+    statusEnergia.style.display = energia < 30 ? 'block' : 'none';
+    statusAlegria.style.display = alegria < 30 ? 'block' : 'none';
+
+    const f = obtenerFormaActual(mascotaActual);
+    petTitle.textContent = `Mi ${f.nombre}`;
+    petVisual.innerHTML = renderizarAvatarMascota(mascotaActual, (comida < 30) + (energia < 30) + (alegria < 30) >= 2, 94);
+
+    if (mascotaActual.categoria === 'pokemon') {
+      pokeEvoPanel.style.display = 'flex';
+      pokeStageLabel.textContent = f.esFinal
+        ? `Etapa ${f.etapaActual}/${f.totalEtapas} • Nivel Máximo para Huevo`
+        : `Etapa ${f.etapaActual}/${f.totalEtapas} • Cuidado Evolutivo`;
+      pokeTypePill.textContent = f.tipoTexto;
+      const pct = Math.max(0, Math.min(100, ((f.xp - f.prevReqXp) / Math.max(1, f.siguienteReqXp - f.prevReqXp)) * 100));
+      evoBarFill.style.width = `${pct}%`;
+      evoBarFill.classList.toggle('final-stage', f.esFinal);
+      pokeNextHint.textContent = `${f.esFinal ? 'Meta' : 'Siguiente'}: ${f.siguienteNombre}`;
+      pokeXpText.textContent = `${f.xp} / ${f.esFinal ? f.maxXp : f.siguienteReqXp} XP`;
+    } else {
+      pokeEvoPanel.style.display = 'none';
+    }
+
+    if ((comida === 0 && energia === 0) || gameOver) {
+      gameOver = true; cerrarTodosModales(); evolutionOverlay.style.display = 'none'; eggOverlay.style.display = 'none';
+      clearInterval(intervaloJuego);
+      gameOverPetVisual.innerHTML = renderizarAvatarMascota(mascotaActual, true, 80);
+      gameOverOverlay.style.display = 'flex';
+    }
+    guardarProgreso();
+  }
+
+  function renderizarTienda() {
+    shopCoinCount.textContent = `${monedas} 🪙`;
+    if (pestanaTiendaActual === 'comida') {
+      shopList.innerHTML = CATALOGO_COMIDA.map(i =>
+        `<div class="food-card"><div class="food-card-left"><span class="food-emoji">${i.emoji}</span>` +
+        `<div class="food-details"><h3>${i.nombre}</h3><p>${i.descComida} • <span class="owned-tag">Tienes: ${inventario[i.id] || 0}</span></p></div></div>` +
+        `<div class="shop-card-actions"><button type="button" class="btn-buy-food" data-food="${i.id}" ${monedas >= i.precio ? '' : 'disabled'}>${i.precio} 🪙</button></div></div>`
+      ).join('');
+      shopList.querySelectorAll('.btn-buy-food').forEach(b => b.addEventListener('click', () => {
+        const i = CATALOGO_COMIDA.find(x => x.id === b.dataset.food);
+        if (i && monedas >= i.precio) {
+          monedas -= i.precio; inventario[i.id]++;
+          shopFeedback.style.color = '#059669';
+          shopFeedback.textContent = `¡Compraste ${i.emoji} ${i.nombre}!`;
+          actualizarInterfaz(); renderizarTienda();
+        }
+      }));
+    } else {
+      const f = obtenerFormaActual(mascotaActual);
+      shopList.innerHTML = CATALOGO_PIEDRAS.map(p => {
+        const cant = inventarioPiedras[p.id] || 0, ev = EEVEELUTIONS_PIEDRA[p.tipoStone];
+        return `<div class="food-card"><div class="food-card-left"><span class="food-emoji">${p.emoji}</span>` +
+          `<div class="food-details"><h3>${p.nombre} ${ev && yaTieneEvolucion(ev.id) ? '🏆' : ''}</h3>` +
+          `<p>${p.desc} <span class="owned-tag">(Bolsa: ${cant})</span></p></div></div>` +
+          `<div class="shop-card-actions"><button type="button" class="btn-buy-food" data-stone-buy="${p.id}" ${monedas >= p.precio ? '' : 'disabled'}>${p.precio} 🪙</button>` +
+          `${cant > 0 ? `<button type="button" class="btn-use-stone" data-stone-use="${p.id}">Usar en ${f.nombre}</button>` : ''}</div></div>`;
+      }).join('');
+      shopList.querySelectorAll('[data-stone-buy]').forEach(b => b.addEventListener('click', () => {
+        const p = CATALOGO_PIEDRAS.find(x => x.id === b.dataset.stoneBuy);
+        if (p && monedas >= p.precio) {
+          monedas -= p.precio; inventarioPiedras[p.id]++;
+          shopFeedback.style.color = '#059669';
+          shopFeedback.textContent = `¡Obtuviste ${p.emoji} ${p.nombre}! Tócala para usarla.`;
+          actualizarInterfaz(); renderizarTienda();
+        }
+      }));
+      shopList.querySelectorAll('[data-stone-use]').forEach(b => b.addEventListener('click', () => {
+        const p = CATALOGO_PIEDRAS.find(x => x.id === b.dataset.stoneUse);
+        if (p && inventarioPiedras[p.id] > 0) { aplicarPiedraEvolutiva(p); renderizarTienda(); }
+      }));
+    }
+  }
+
+  shopTabBtns.forEach(b => b.addEventListener('click', () => {
+    pestanaTiendaActual = b.dataset.tab;
+    shopTabBtns.forEach(x => x.classList.toggle('active', x === b));
+    shopFeedback.textContent = ''; renderizarTienda();
+  }));
+
+  const abrirTienda = () => { if (!gameOver) { cerrarTodosModales(); shopFeedback.textContent = ''; renderizarTienda(); shopOverlay.style.display = 'flex'; } };
+  $('btn-tienda').addEventListener('click', abrirTienda);
+  $('btn-cerrar-tienda').addEventListener('click', () => shopOverlay.style.display = 'none');
+
+  $('btn-alimentar').addEventListener('click', () => {
+    if (gameOver) return;
+    petSelectOverlay.style.display = 'none'; bgOverlay.style.display = 'none';
+    const tot = Object.values(inventario).reduce((a, b) => a + b, 0), f = obtenerFormaActual(mascotaActual);
+    if (!tot) {
+      pantryContent.innerHTML =
+        `<div class="empty-pantry-box"><span style="font-size:3.5rem">🍽️</span><h3 style="color:#1f2937">¡No tienes comida!</h3>` +
+        `<p>No hay comida comprada en tu inventario. Ve a la tienda para conseguir alimento.</p>` +
+        `<button type="button" id="btn-ir-tienda-desde-aviso">Ir a la Tienda 🛒</button></div>`;
+      $('btn-ir-tienda-desde-aviso').addEventListener('click', abrirTienda);
+    } else {
+      pantryContent.innerHTML =
+        `<p style="font-size:.85rem;color:#6b7280;margin-bottom:10px">Toca un alimento para dárselo a ${f.nombre}:</p>` +
+        `<div class="pantry-list">${CATALOGO_COMIDA.filter(i => inventario[i.id] > 0).map(i =>
+          `<button type="button" class="pantry-item-btn" data-eat="${i.id}"><div class="food-card-left"><span class="food-emoji">${i.emoji}</span>` +
+          `<div class="food-details"><h3>${i.nombre}</h3><p>${i.descComida}</p></div></div><span class="pantry-qty-badge">x${inventario[i.id]}</span></button>`
+        ).join('')}</div>`;
+      pantryContent.querySelectorAll('.pantry-item-btn').forEach(b => b.addEventListener('click', () => {
+        const i = CATALOGO_COMIDA.find(x => x.id === b.dataset.eat);
+        if (!i || inventario[i.id] <= 0) return;
+        inventario[i.id]--; comida = limitar(comida + i.valorComida); pantryOverlay.style.display = 'none';
+        actualizarInterfaz(); otorgarXpCuidado(Math.max(2, Math.round(i.valorComida * .38)));
+      }));
+    }
+    pantryOverlay.style.display = 'flex';
+  });
+  $('btn-cerrar-despensa').addEventListener('click', () => pantryOverlay.style.display = 'none');
+
+  $('btn-dormir').addEventListener('click', () => {
+    if (!gameOver) {
+      const c = energia < 95;
+      energia = limitar(energia + 20); comida = limitar(comida - 10);
+      actualizarInterfaz(); if (c) otorgarXpCuidado(4);
+    }
+  });
+  $('btn-jugar').addEventListener('click', () => { if (!gameOver) abrirMenuJuegos(); });
+
+  const detenerMinijuegoActual = () => { if (limpiezaMinijuego) { limpiezaMinijuego(); limpiezaMinijuego = null; } };
+
+  function abrirMenuJuegos() {
+    detenerMinijuegoActual();
+    [petSelectOverlay, shopOverlay, pantryOverlay, bgOverlay].forEach(el => el.style.display = 'none');
+    gamesTitle.textContent = '🎮 Elige un juego'; gameMenu.style.display = 'flex';
+    activeGameArea.style.display = 'none'; activeGameArea.innerHTML = ''; minigameResult.style.display = 'none';
+    gamesOverlay.style.display = 'flex';
+  }
+
+  const cerrarPanelJuegos = () => { detenerMinijuegoActual(); gamesOverlay.style.display = 'none'; };
+  $('btn-cerrar-juegos').addEventListener('click', cerrarPanelJuegos);
+  $('btn-volver-mascota').addEventListener('click', cerrarPanelJuegos);
+
+  function finalizarMinijuego(ganado, mon, msg) {
+    detenerMinijuegoActual(); activeGameArea.style.display = 'none'; minigameResult.style.display = 'flex';
+    const re = $('result-emoji'), rt = $('result-title'), rd = $('result-desc'), rc = $('result-coins');
+    const f = obtenerFormaActual(mascotaActual);
+    if (ganado) {
+      const p = Math.max(5, Math.min(50, mon));
+      monedas += p; alegria = limitar(alegria + 20); comida = limitar(comida - 10); energia = limitar(energia - 10);
+      re.textContent = '🎉'; rt.textContent = '¡Juego completado!';
+      rd.textContent = msg || `¡${f.nombre} se divirtió! (+20 Alegría)`;
+      rc.style.display = 'block'; rc.textContent = `+${p} Monedas doradas 🪙`;
+      actualizarInterfaz(); otorgarXpCuidado(10);
+    } else {
+      re.textContent = '😿'; rt.textContent = '¡Casi lo logras!';
+      rd.textContent = msg || 'No completaste el reto esta vez.'; rc.style.display = 'none';
+    }
+  }
+
+  $$('.game-option').forEach(o => o.addEventListener('click', () => {
+    gameMenu.style.display = 'none'; minigameResult.style.display = 'none'; activeGameArea.style.display = 'flex';
+    const juegos = {
+      fish: iniciarAtrapaPez, memory: iniciarMemoriaFelina, pacman: iniciarLaberintoPacMan,
+      sekai: iniciarRitmoSekai, stars: iniciarLluviaEstrellas, flow: iniciarUnirColores
+    };
+    juegos[o.dataset.game]();
+  }));
+
+  function iniciarAtrapaPez() {
+    gamesTitle.textContent = '🐟 Atrapa el Pez';
+    let pts = 0, meta = 8, t = 12, pos = -1;
+    activeGameArea.innerHTML =
+      `<div class="minigame-hud"><span>Peces: <strong id="fish-score">0/${meta}</strong></span><span>Tiempo: <strong id="fish-time">${t}s</strong></span></div>` +
+      `<div class="fish-grid">${Array.from({ length: 9 }, (_, i) => `<div class="fish-hole" data-idx="${i}"></div>`).join('')}</div>`;
+    const holes = activeGameArea.querySelectorAll('.fish-hole'), sc = $('fish-score'), tm = $('fish-time');
+    const mover = () => { holes.forEach(h => h.textContent = ''); pos = Math.floor(Math.random() * 9); holes[pos].textContent = '🐟'; };
+    holes.forEach(h => h.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (+h.dataset.idx === pos) {
+        sc.textContent = `${++pts}/${meta}`; pos = -1; h.textContent = '✨';
+        if (pts >= meta) finalizarMinijuego(true, Math.min(15, Math.max(5, 7 + t)), `¡Atrapaste los ${meta} peces a tiempo!`);
+        else setTimeout(mover, 180);
+      }
+    }));
+    mover();
+    const mi = setInterval(mover, 850);
+    const ti = setInterval(() => {
+      tm.textContent = `${--t}s`;
+      if (t <= 0) finalizarMinijuego(false, 0, `Atrapaste ${pts} de ${meta} peces.`);
+    }, 1000);
+    limpiezaMinijuego = () => { clearInterval(mi); clearInterval(ti); };
+  }
+
+  function iniciarMemoriaFelina() {
+    gamesTitle.textContent = '🐾 Memoria Felina';
+    const cols = [['#f59e0b','🐟'],['#0C72CF','🧶'],['#ec4899','🐾'],['#10b981','🍀']];
+    let ronda = 1, tot = 3, seq = [], paso = 0, err = 0, bloq = true, timers = [];
+    activeGameArea.innerHTML =
+      `<div class="minigame-hud"><span>Ronda: <strong id="mem-round">1/${tot}</strong></span><span>Errores: <strong id="mem-errors">0</strong></span></div>` +
+      `<p class="memory-status" id="mem-msg">Observa la secuencia...</p>` +
+      `<div class="memory-grid">${cols.map(([bg, ic], i) => `<button type="button" class="mem-pad" data-pad="${i}" style="background:${bg}">${ic}</button>`).join('')}</div>`;
+    const pads = activeGameArea.querySelectorAll('.mem-pad'), rEl = $('mem-round'), eEl = $('mem-errors'), mEl = $('mem-msg');
+    const ilum = i => { pads[i].classList.add('lit'); timers.push(setTimeout(() => pads[i].classList.remove('lit'), 380)); };
+    function rep() {
+      bloq = true; paso = 0; rEl.textContent = `${ronda}/${tot}`; mEl.textContent = 'Observa la secuencia...';
+      seq = Array.from({ length: ronda + 1 }, () => Math.floor(Math.random() * 4));
+      seq.forEach((p, i) => timers.push(setTimeout(() => {
+        ilum(p);
+        if (i === seq.length - 1) timers.push(setTimeout(() => { bloq = false; mEl.textContent = '¡Tu turno!'; }, 450));
+      }, (i + 1) * 650)));
+    }
+    pads.forEach(p => p.addEventListener('click', () => {
+      if (bloq) return;
+      const idx = +p.dataset.pad; ilum(idx);
+      if (idx === seq[paso]) {
+        if (++paso === seq.length) {
+          if (ronda >= tot) finalizarMinijuego(true, Math.max(20, 30 - err * 5), '¡Excelente memoria! Completaste las 3 rondas.');
+          else { ronda++; bloq = true; mEl.textContent = '¡Muy bien! Siguiente ronda...'; timers.push(setTimeout(rep, 850)); }
+        }
+      } else {
+        eEl.textContent = ++err;
+        if (err >= 3) finalizarMinijuego(false, 0, 'Te equivocaste 3 veces en la secuencia.');
+        else { bloq = true; mEl.textContent = '¡Ups! Repitamos esta ronda...'; timers.push(setTimeout(rep, 900)); }
+      }
+    }));
+    rep();
+    limpiezaMinijuego = () => timers.forEach(clearTimeout);
+  }
+
+  function iniciarLaberintoPacMan() {
+    const f = obtenerFormaActual(mascotaActual);
+    gamesTitle.textContent = `👻 Laberinto de ${f.nombre}`;
+    const mapa = [
+      [1,1,1,1,1,1,1,1,1],[1,2,0,0,1,0,0,2,1],[1,0,1,0,0,0,1,0,1],
+      [1,0,1,1,0,1,1,0,1],[1,0,0,0,3,0,0,0,1],[1,0,1,0,1,0,1,0,1],
+      [1,0,1,0,0,0,1,0,1],[1,2,0,0,1,0,0,2,1],[1,1,1,1,1,1,1,1,1]
+    ];
+    let pl = { r: 4, c: 4 }, dir = { dr: 0, dc: 0 }, nd = { dr: 0, dc: 0 }, gh = { r: 1, c: 1 };
+    let vidas = 2, rest = 0, esc = 0, sx = 0, sy = 0;
+    const mini = renderizarAvatarMascota(mascotaActual, false, 16);
+    for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) if (mapa[r][c] === 0 || mapa[r][c] === 2) rest++;
+    activeGameArea.innerHTML =
+      `<div class="minigame-hud"><span>Restantes: <strong id="pac-left">${rest}</strong></span><span id="pac-shield" style="color:#0C72CF"></span><span id="pac-lives">❤️❤️</span></div>` +
+      `<div class="pacman-board" id="pac-board"></div>` +
+      `<div class="dpad-container"><div></div><button type="button" class="dpad-btn" data-dir="-1,0">▲</button><div></div>` +
+      `<button type="button" class="dpad-btn" data-dir="0,-1">◀</button><button type="button" class="dpad-btn" data-dir="1,0">▼</button><button type="button" class="dpad-btn" data-dir="0,1">▶</button></div>`;
+    const bEl = $('pac-board'), lEl = $('pac-left'), sEl = $('pac-shield'), vEl = $('pac-lives');
+    const ok = (r, c) => r >= 0 && r < 9 && c >= 0 && c < 9 && mapa[r][c] !== 1;
+    function draw() {
+      const ms = esc - Date.now(), has = ms > 0;
+      sEl.textContent = has ? `🛡️ ${Math.ceil(ms / 1000)}s` : '';
+      let h = '';
+      for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {
+        const v = mapa[r][c];
+        if (v === 1) h += `<div class="pac-cell pac-wall"></div>`;
+        else if (pl.r === r && pl.c === c) h += `<div class="pac-cell ${has ? (ms < 1500 ? 'pac-shielded pac-shield-blink' : 'pac-shielded') : ''}">${mini}</div>`;
+        else if (gh.r === r && gh.c === c) h += `<div class="pac-cell"${has ? ' style="opacity:.6"' : ''}>👻</div>`;
+        else if (v === 2) h += `<div class="pac-cell" style="font-size:.8rem">🐟</div>`;
+        else if (v === 0) h += `<div class="pac-cell"><span class="pac-dot"></span></div>`;
+        else h += `<div class="pac-cell"></div>`;
+      }
+      bEl.innerHTML = h;
+    }
+    function col() {
+      if (pl.r === gh.r && pl.c === gh.c) {
+        if (Date.now() < esc) return false;
+        vEl.textContent = '❤️'.repeat(Math.max(0, --vidas)) || '💔';
+        if (vidas <= 0) { finalizarMinijuego(false, 0, `¡El fantasma atrapó a ${f.nombre}!`); return true; }
+        pl = { r: 4, c: 4 }; dir = nd = { dr: 0, dc: 0 }; gh = { r: 1, c: 1 };
+      }
+      return false;
+    }
+    function movP() {
+      if (ok(pl.r + nd.dr, pl.c + nd.dc)) dir = { ...nd };
+      if (ok(pl.r + dir.dr, pl.c + dir.dc)) { pl.r += dir.dr; pl.c += dir.dc; }
+      const cel = mapa[pl.r][pl.c];
+      if (cel === 0 || cel === 2) {
+        if (cel === 2) esc = Date.now() + 5000;
+        mapa[pl.r][pl.c] = 3; lEl.textContent = --rest;
+        if (rest <= 0) { finalizarMinijuego(true, vidas === 2 ? 35 : 25, '¡Limpiaste todo el laberinto!'); return; }
+      }
+      if (!col()) draw();
+    }
+    function movG() {
+      const ops = [[-1,0],[1,0],[0,-1],[0,1]].map(([dr, dc]) => ({ dr, dc })).filter(m => ok(gh.r + m.dr, gh.c + m.dc));
+      if (ops.length) {
+        ops.sort((a, b) => (Math.abs(gh.r + a.dr - pl.r) + Math.abs(gh.c + a.dc - pl.c)) - (Math.abs(gh.r + b.dr - pl.r) + Math.abs(gh.c + b.dc - pl.c)));
+        const e = Math.random() < .7 ? ops[0] : ops[Math.floor(Math.random() * ops.length)];
+        gh.r += e.dr; gh.c += e.dc;
+      }
+      if (!col()) draw();
+    }
+    activeGameArea.querySelectorAll('.dpad-btn').forEach(b => b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const [dr, dc] = b.dataset.dir.split(',').map(Number);
+      nd = { dr, dc };
+    }));
+    bEl.addEventListener('touchstart', e => { if (e.touches[0]) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; } }, { passive: true });
+    bEl.addEventListener('touchend', e => {
+      if (!e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) >= 14) nd = Math.abs(dx) > Math.abs(dy) ? { dr: 0, dc: dx > 0 ? 1 : -1 } : { dr: dy > 0 ? 1 : -1, dc: 0 };
+    }, { passive: true });
+    const kd = e => {
+      const m = { ArrowUp:[-1,0],w:[-1,0],ArrowDown:[1,0],s:[1,0],ArrowLeft:[0,-1],a:[0,-1],ArrowRight:[0,1],d:[0,1] }[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+      if (m) nd = { dr: m[0], dc: m[1] };
+    };
+    document.addEventListener('keydown', kd); draw();
+    const plL = setInterval(movP, 230), ghL = setInterval(movG, 380);
+    limpiezaMinijuego = () => { clearInterval(plL); clearInterval(ghL); document.removeEventListener('keydown', kd); };
+  }
+
+  function iniciarRitmoSekai() {
+    gamesTitle.textContent = '🎵 Ritmo Sekai';
+    musicaPausadaPorMinijuego = true; actualizarMusicaFondo();
+    const cols = ['#0C72CF','#10b981','#f59e0b','#ec4899'], keys = ['D','F','J','K'], freqs = [523.25,587.33,659.25,783.99,880,1046.5];
+    function beep(i, g) {
+      try {
+        const ctx = getAudioCtx(), o = ctx.createOscillator(), gn = ctx.createGain();
+        o.type = g ? 'triangle' : 'sine'; o.frequency.setValueAtTime(freqs[(i + (g ? 2 : 0)) % freqs.length], ctx.currentTime);
+        gn.gain.setValueAtTime(.14, ctx.currentTime); gn.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .22);
+        o.connect(gn); gn.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .22);
+      } catch (e) {}
+    }
+    const tot = 24;
+    let creadas = 0, proc = 0, ac = 0, combo = 0, notas = [], tick = 0, jt = null;
+    activeGameArea.innerHTML =
+      `<div class="minigame-hud"><span>Aciertos: <strong id="sekai-hits">0/${tot}</strong></span><span>Combo: <strong id="sekai-combo">0x</strong></span></div>` +
+      `<div class="sekai-stage">${[0,1,2,3].map(i => `<div class="sekai-lane" data-lane="${i}"></div>`).join('')}` +
+      `<div class="sekai-hit-line"></div><div class="sekai-judge" id="sekai-judge"></div>` +
+      `<div class="sekai-keys">${cols.map((c, i) => `<button type="button" class="sekai-key-btn" data-lane="${i}" style="background:${c}">${keys[i]}</button>`).join('')}</div></div>`;
+    const lanes = activeGameArea.querySelectorAll('.sekai-lane'), hEl = $('sekai-hits'), cEl = $('sekai-combo'), jEl = $('sekai-judge'), kBtns = activeGameArea.querySelectorAll('.sekai-key-btn');
+    const hitLineY = (activeGameArea.querySelector('.sekai-stage')?.clientHeight || 235) - 50;
+    const juicio = (t, c) => { jEl.textContent = t; jEl.style.color = c; clearTimeout(jt); jt = setTimeout(() => jEl.textContent = '', 350); };
+    const fin = () => {
+      if (proc >= tot) {
+        ac >= 14
+          ? finalizarMinijuego(true, Math.round(30 + ((ac - 14) / 10) * 15), `¡Gran concierto! Acertaste ${ac} de ${tot} notas.`)
+          : finalizarMinijuego(false, 0, `Acertaste ${ac} de ${tot} notas (necesitas al menos 14).`);
+      }
+    };
+    function hit(l) {
+      kBtns[l].classList.add('pressed'); setTimeout(() => kBtns[l].classList.remove('pressed'), 120);
+      let cand = null, best = 999;
+      for (const n of notas) if (!n.g && n.l === l) {
+        const d = Math.abs(n.y - hitLineY);
+        if (d <= 36 && d < best) { best = d; cand = n; }
+      }
+      if (cand) {
+        cand.g = true; cand.el.remove(); ac++; combo++; proc++;
+        hEl.textContent = `${ac}/${tot}`; cEl.textContent = `${combo}x`; beep(l + (combo % 3), cand.gold);
+        juicio(best <= 16 ? (cand.gold ? 'CRITICAL PERFECT!' : 'PERFECT!') : 'GREAT!', best <= 16 ? '#fde047' : '#38bdf8');
+        fin();
+      }
+    }
+    [...kBtns, ...lanes].forEach(el => el.addEventListener('pointerdown', e => { e.preventDefault(); hit(+el.dataset.lane); }));
+    const kd = e => { const i = keys.indexOf(e.key.toUpperCase()); if (i !== -1) hit(i); };
+    document.addEventListener('keydown', kd);
+    const loop = setInterval(() => {
+      if (creadas < tot && ++tick % 24 === 1) {
+        const l = Math.floor(Math.random() * 4), gold = Math.random() < .28, el = document.createElement('div');
+        el.className = `sekai-note ${gold ? 'gold' : ''}`; el.style.backgroundColor = cols[l]; el.style.top = '-16px';
+        lanes[l].appendChild(el); notas.push({ el, l, y: -16, gold, g: false }); creadas++;
+      }
+      for (let i = notas.length - 1; i >= 0; i--) {
+        const n = notas[i];
+        if (n.g) { notas.splice(i, 1); continue; }
+        n.y += 3.6; n.el.style.top = `${n.y}px`;
+        if (n.y > hitLineY + 38) { n.el.remove(); notas.splice(i, 1); combo = 0; cEl.textContent = '0x'; proc++; juicio('MISS', '#f87171'); fin(); }
+      }
+    }, 25);
+    limpiezaMinijuego = () => { clearInterval(loop); clearTimeout(jt); document.removeEventListener('keydown', kd); musicaPausadaPorMinijuego = false; actualizarMusicaFondo(); };
+  }
+
+  function iniciarLluviaEstrellas() {
+    gamesTitle.textContent = '⭐ Lluvia de Estrellas';
+    let pts = 0, meta = 10, vidas = 3, px = 50, objs = [], fr = 0;
+    activeGameArea.innerHTML =
+      `<div class="minigame-hud"><span>Estrellas: <strong id="star-score">0/${meta}</strong></span><span id="star-lives">❤️❤️❤️</span></div>` +
+      `<div class="catch-arena" id="catch-arena"><div id="catch-player">${renderizarAvatarMascota(mascotaActual, false, 34)}</div></div>` +
+      `<div class="catch-controls"><button type="button" id="move-left">◀ Izquierda</button><button type="button" id="move-right">Derecha ▶</button></div>`;
+    const ar = $('catch-arena'), pEl = $('catch-player'), sEl = $('star-score'), vEl = $('star-lives');
+    const mov = () => { px = Math.max(10, Math.min(90, px)); pEl.style.left = `${px}%`; };
+    const moverPorToque = e => { const r = ar.getBoundingClientRect(); px = ((e.clientX - r.left) / r.width) * 100; mov(); };
+    $('move-left').addEventListener('pointerdown', e => { e.preventDefault(); px -= 15; mov(); });
+    $('move-right').addEventListener('pointerdown', e => { e.preventDefault(); px += 15; mov(); });
+    ar.addEventListener('pointerdown', moverPorToque); ar.addEventListener('pointermove', moverPorToque);
+    const loop = setInterval(() => {
+      const hArena = ar.clientHeight || 200;
+      if (++fr % 22 === 0) {
+        const b = Math.random() < .32, el = document.createElement('div'), x = 10 + Math.random() * 80;
+        el.className = 'falling-item'; el.textContent = b ? '💣' : '⭐'; el.style.left = `${x}%`; el.style.top = '0px';
+        ar.appendChild(el); objs.push({ el, x, y: 0, sp: 3.1 + Math.random() * 1.4, b });
+      }
+      for (let i = objs.length - 1; i >= 0; i--) {
+        const o = objs[i]; o.y += o.sp; o.el.style.top = `${o.y}px`;
+        if (o.y >= hArena - 48 && o.y <= hArena - 8 && Math.abs(o.x - px) < 13) {
+          o.el.remove(); objs.splice(i, 1);
+          if (o.b) {
+            vEl.textContent = '❤️'.repeat(Math.max(0, --vidas)) || '💔';
+            if (vidas <= 0) { finalizarMinijuego(false, 0, '¡Te golpearon demasiadas bombas!'); return; }
+          } else {
+            sEl.textContent = `${++pts}/${meta}`;
+            if (pts >= meta) { finalizarMinijuego(true, 35 + vidas * 5, `¡Atrapaste las ${meta} estrellas en modo difícil!`); return; }
+          }
+          continue;
+        }
+        if (o.y > hArena + 10) { o.el.remove(); objs.splice(i, 1); }
+      }
+    }, 30);
+    limpiezaMinijuego = () => clearInterval(loop);
+  }
+
+  function iniciarUnirColores() {
+    gamesTitle.textContent = '🎨 Unir Colores';
+    const PAL = { R:'#ef4444', B:'#0C72CF', G:'#10b981', Y:'#f59e0b', P:'#ec4899', C:'#06b6d4' };
+    const NIV = [
+      { s:4, p:{ R:[[0,0],[1,3]], B:[[1,0],[3,3]], G:[[2,1],[3,2]] } },
+      { s:4, p:{ R:[[0,0],[3,1]], Y:[[0,1],[3,2]], P:[[0,3],[3,3]] } },
+      { s:4, p:{ R:[[0,0],[1,0]], B:[[0,2],[1,3]], G:[[2,0],[1,2]], Y:[[2,3],[3,2]] } },
+      { s:5, p:{ R:[[0,0],[0,4]], B:[[1,0],[2,4]], G:[[2,0],[4,4]], Y:[[3,0],[4,3]] } },
+      { s:5, p:{ R:[[0,0],[4,1]], B:[[0,1],[1,1]], G:[[2,1],[4,2]], Y:[[3,1],[3,3]] } },
+      { s:5, p:{ R:[[0,0],[1,0]], B:[[0,3],[2,4]], G:[[2,0],[3,2]], Y:[[3,0],[4,0]], P:[[4,2],[4,4]] } },
+      { s:5, p:{ R:[[0,0],[0,1]], B:[[0,2],[1,2]], G:[[2,2],[3,3]], Y:[[3,0],[4,2]], P:[[4,3],[4,4]] } },
+      { s:5, p:{ R:[[0,0],[4,4]], B:[[1,0],[4,3]], G:[[1,1],[3,3]], Y:[[2,1],[3,1]], P:[[2,2],[3,2]] } },
+      { s:6, p:{ R:[[0,0],[1,4]], B:[[1,0],[3,5]], G:[[2,0],[5,5]], Y:[[3,0],[5,4]], P:[[4,0],[5,2]] } },
+      { s:6, p:{ R:[[0,0],[0,1]], B:[[0,2],[2,3]], G:[[0,4],[2,5]], Y:[[3,0],[3,1]], P:[[3,2],[5,3]], C:[[3,4],[5,5]] } }
+    ];
+    let idx = 0, sup = 0, t = 30, paths = {}, act = null, draw = false;
+    activeGameArea.innerHTML =
+      `<div class="minigame-hud"><span>Nivel: <strong id="flow-level">1/10</strong></span><span>Lleno: <strong id="flow-fill">0%</strong></span><span>Tiempo: <strong id="flow-time">30s</strong></span></div>` +
+      `<div class="flow-wrapper"><div class="flow-board" id="flow-board"></div><p class="flow-hint">Une cada color y cubre el 100% del tablero</p></div>`;
+    const lEl = $('flow-level'), fEl = $('flow-fill'), tEl = $('flow-time'), bEl = $('flow-board');
+    const epAt = (r, c) => {
+      for (const [k, v] of Object.entries(NIV[idx].p)) {
+        if ((v[0][0] === r && v[0][1] === c) || (v[1][0] === r && v[1][1] === c)) return k;
+      }
+      return null;
+    };
+    const okPath = col => {
+      const p = paths[col];
+      if (p.length < 2) return false;
+      const [e1, e2] = NIV[idx].p[col], f = p[0], l = p[p.length - 1];
+      return ((f[0] === e1[0] && f[1] === e1[1]) || (f[0] === e2[0] && f[1] === e2[1])) &&
+             ((l[0] === e1[0] && l[1] === e1[1]) || (l[0] === e2[0] && l[1] === e2[1])) &&
+             !(f[0] === l[0] && f[1] === l[1]);
+    };
+
+    function render() {
+      const n = NIV[idx], sz = n.s;
+      bEl.style.gridTemplateColumns = bEl.style.gridTemplateRows = `repeat(${sz},1fr)`;
+      const own = Array.from({ length: sz }, () => Array(sz).fill(null));
+      const nb = Array.from({ length: sz }, () => Array.from({ length: sz }, () => ({ u:0,d:0,l:0,r:0 })));
+      let occ = 0;
+      for (const [col, p] of Object.entries(paths)) {
+        for (let i = 0; i < p.length; i++) {
+          const [r, c] = p[i]; own[r][c] = col; occ++;
+          if (i > 0) {
+            const [pr, pc] = p[i - 1];
+            if (pr === r - 1) nb[r][c].u = 1;
+            if (pr === r + 1) nb[r][c].d = 1;
+            if (pc === c - 1) nb[r][c].l = 1;
+            if (pc === c + 1) nb[r][c].r = 1;
+          }
+          if (i < p.length - 1) {
+            const [nr, nc] = p[i + 1];
+            if (nr === r - 1) nb[r][c].u = 1;
+            if (nr === r + 1) nb[r][c].d = 1;
+            if (nc === c - 1) nb[r][c].l = 1;
+            if (nc === c + 1) nb[r][c].r = 1;
+          }
+        }
+      }
+      Object.values(n.p).forEach(cs => cs.forEach(([er, ec]) => { if (!own[er][ec]) occ++; }));
+      fEl.textContent = `${Math.round((occ / (sz * sz)) * 100)}%`;
+      let h = '';
+      for (let r = 0; r < sz; r++) for (let c = 0; c < sz; c++) {
+        const ep = epAt(r, c), ow = own[r][c], hx = ow ? PAL[ow] : ep ? PAL[ep] : '', x = nb[r][c];
+        h += `<div class="flow-cell" data-r="${r}" data-c="${c}" style="background:${ow ? hx + '28' : 'transparent'}">` +
+          `${ow ? `<div class="flow-pipe flow-pipe-center" style="background:${hx}"></div>` +
+          `${x.u ? `<div class="flow-pipe flow-pipe-up" style="background:${hx}"></div>` : ''}` +
+          `${x.d ? `<div class="flow-pipe flow-pipe-down" style="background:${hx}"></div>` : ''}` +
+          `${x.l ? `<div class="flow-pipe flow-pipe-left" style="background:${hx}"></div>` : ''}` +
+          `${x.r ? `<div class="flow-pipe flow-pipe-right" style="background:${hx}"></div>` : ''}` : ''}` +
+          `${ep ? `<div class="flow-dot" style="background:${PAL[ep]}"></div>` : ''}</div>`;
+      }
+      bEl.innerHTML = h;
+      if (Object.keys(n.p).every(okPath) && occ === sz * sz) {
+        sup++; draw = false; act = null;
+        if (sup >= 10) finalizarMinijuego(true, 50, '¡Increíble! Completaste los 10 niveles llenando todo el tablero.');
+        else { idx++; setTimeout(() => { if (t > 0) load(idx); }, 180); }
+      }
+    }
+    function load(i) {
+      paths = {}; act = null; draw = false;
+      Object.keys(NIV[i].p).forEach(c => paths[c] = []);
+      lEl.textContent = `${i + 1}/10`; render();
+    }
+    bEl.addEventListener('pointerdown', e => {
+      const c = e.target.closest('.flow-cell'); if (!c) return; e.preventDefault();
+      const r = +c.dataset.r, col = +c.dataset.c, ep = epAt(r, col);
+      if (ep) { act = ep; paths[ep] = [[r, col]]; draw = true; render(); return; }
+      for (const [k, p] of Object.entries(paths)) {
+        const kIdx = p.findIndex(([pr, pc]) => pr === r && pc === col);
+        if (kIdx !== -1) { act = k; paths[k] = p.slice(0, kIdx + 1); draw = true; render(); return; }
+      }
+    });
+    const pm = e => {
+      if (!draw || !act) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest('.flow-cell');
+      if (!c || !bEl.contains(c)) return;
+      const r = +c.dataset.r, col = +c.dataset.c, p = paths[act];
+      if (!p || !p.length) return;
+      const [lr, lc] = p[p.length - 1];
+      if ((lr === r && lc === col) || Math.abs(lr - r) + Math.abs(lc - col) !== 1) return;
+      if (p.length >= 2 && p[p.length - 2][0] === r && p[p.length - 2][1] === col) { p.pop(); render(); return; }
+      const ep = epAt(r, col);
+      if (okPath(act) || p.some(([pr, pc]) => pr === r && pc === col) || (ep !== null && ep !== act)) return;
+      for (const [ok, op] of Object.entries(paths)) if (ok !== act) {
+        const ci = op.findIndex(([pr, pc]) => pr === r && pc === col);
+        if (ci !== -1) paths[ok] = op.slice(0, ci);
+      }
+      p.push([r, col]); render();
+    };
+    const pu = () => { draw = false; act = null; };
+    document.addEventListener('pointermove', pm); document.addEventListener('pointerup', pu); load(0);
+    const ft = setInterval(() => {
+      tEl.textContent = `${--t}s`;
+      if (t <= 0) {
+        finalizarMinijuego(
+          sup > 0, Math.min(50, sup * 5),
+          sup > 0 ? `¡Tiempo agotado! Superaste ${sup} de 10 niveles.` : 'Se acabó el tiempo antes de completar el primer nivel.'
+        );
+      }
+    }, 1000);
+    limpiezaMinijuego = () => { clearInterval(ft); document.removeEventListener('pointermove', pm); document.removeEventListener('pointerup', pu); };
+  }
+
+  function iniciarTemporizador() {
+    clearInterval(intervaloJuego);
+    if (gameOver) return;
+    intervaloJuego = setInterval(() => {
+      if (gameOver) return;
+      comida = limitar(comida - 1);
+      energia = limitar(energia - 1);
+      alegria = limitar(alegria - (comida < 50 || energia < 50 ? 3 : 1));
+      if (mascotaActual.categoria === 'pokemon' && comida >= 75 && energia >= 75 && alegria >= 75) {
+        if (++ticksBuenCuidado >= 4) { ticksBuenCuidado = 0; otorgarXpCuidado(1); return; }
+      } else {
+        ticksBuenCuidado = 0;
+      }
+      actualizarInterfaz();
+    }, 2500);
+  }
+
+  $('btn-reiniciar').addEventListener('click', () => {
+    comida = energia = alegria = 100; monedas = ticksBuenCuidado = 0; pokemonPendienteHuevo = null;
+    reiniciarInventario(); reiniciarEstadoPokemon(); gameOver = false; gameOverOverlay.style.display = 'none';
+    actualizarInterfaz(); iniciarTemporizador();
+  });
+
+  cargarProgreso(); aplicarFondo(); actualizarInterfaz(); iniciarTemporizador();
+})();
+</script>
+</body>
+</html>
